@@ -26,7 +26,7 @@ const brand = [
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative overflow-hidden bg-espresso text-oat" style={{ ["--flame" as string]: "var(--color-caramel)" }}>
+    <footer className="relative z-10 overflow-hidden bg-espresso text-oat" style={{ ["--flame" as string]: "var(--color-caramel)" }}>
       <div className="wrap grid gap-14 pt-20 pb-12 lg:grid-cols-[1.15fr_2fr] lg:gap-20 lg:pt-28">
         <div className="max-w-md">
           <HearthMark className="h-14 w-auto text-ivory" />
