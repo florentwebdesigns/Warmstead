@@ -30,8 +30,8 @@ export function Footer() {
       <div className="wrap grid gap-14 pt-20 pb-12 lg:grid-cols-[1.15fr_2fr] lg:gap-20 lg:pt-28">
         <div className="max-w-md">
           <HearthMark className="h-14 w-auto text-ivory" />
-          <p className="title mt-8 text-[2rem] text-ivory">A little more cozy in your inbox.</p>
-          <p className="mt-3 text-oat/80">New arrivals, gift ideas and slow-evening rituals. A few letters a month, never more.</p>
+          <p className="title mt-8 text-[2rem] text-ivory">Little things. Cozier living.</p>
+          <p className="mt-3 text-oat/80">Letters from Warmstead: new arrivals, gift ideas and slow-evening rituals. A few a month, never more.</p>
           <div className="mt-8">
             <NewsletterForm tone="light" id="footer-newsletter" />
           </div>

@@ -295,7 +295,7 @@ export function Header({ collections }: { collections: NavCollection[] }) {
                 ))}
               </ul>
               <p className="marker mt-10 mb-4 text-oat/70">Collections</p>
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
+              <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {collections.map((c) => (
                   <li key={c.handle}>
                     <Link href={`/collections/${c.handle}`} className="text-lg text-oat">

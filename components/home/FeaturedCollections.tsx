@@ -30,17 +30,17 @@ export function FeaturedCollections({ collections }: { collections: Collection[]
         </div>
 
         {/* Desktop: an editorial spread. Mobile: one swipeable row. */}
-        <div className="hidden gap-x-8 gap-y-16 md:grid md:grid-cols-12">
+        <div className="hidden gap-x-8 gap-y-16 lg:grid lg:grid-cols-12">
           {a && (
-            <CollectionTile {...a} overlay className="md:col-span-7 md:row-span-2" ratio="aspect-[4/5] h-full" sizes="(min-width: 768px) 58vw, 100vw" imageUrl={a.image?.url} imageAlt={a.image?.altText} />
+            <CollectionTile {...a} overlay className="lg:col-span-7 lg:row-span-2" ratio="aspect-[4/5] h-full" sizes="(min-width: 1024px) 58vw, 100vw" imageUrl={a.image?.url} imageAlt={a.image?.altText} />
           )}
-          {b && <CollectionTile {...b} overlay className="md:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={b.image?.url} imageAlt={b.image?.altText} />}
-          {c && <CollectionTile {...c} overlay className="md:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={c.image?.url} imageAlt={c.image?.altText} />}
+          {b && <CollectionTile {...b} overlay className="lg:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={b.image?.url} imageAlt={b.image?.altText} />}
+          {c && <CollectionTile {...c} overlay className="lg:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={c.image?.url} imageAlt={c.image?.altText} />}
           {rest.slice(0, 3).map((t, i) => (
             <CollectionTile
               key={t.handle}
               {...t}
-              className={`md:col-span-4 ${i === 1 ? "md:mt-20" : ""}`}
+              className={`lg:col-span-4 ${i === 1 ? "lg:mt-20" : ""}`}
               ratio="aspect-[4/5]"
               sizes="33vw"
               imageUrl={t.image?.url}
@@ -49,15 +49,15 @@ export function FeaturedCollections({ collections }: { collections: Collection[]
           ))}
         </div>
 
-        <div className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] md:hidden">
+        <div className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] lg:hidden">
           {tiles.map((t, i) => (
             <CollectionTile
               key={t.handle}
               {...t}
               overlay
-              className={`shrink-0 snap-start ${i === 0 ? "w-[86%]" : "w-[72%]"}`}
+              className={`shrink-0 snap-start ${i === 0 ? "w-[86%] md:w-[56%]" : "w-[72%] md:w-[44%]"}`}
               ratio="aspect-[3/4]"
-              sizes="86vw"
+              sizes="(min-width: 768px) 56vw, 86vw"
               imageUrl={t.image?.url}
               imageAlt={t.image?.altText}
             />

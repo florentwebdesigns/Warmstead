@@ -105,7 +105,7 @@ export function Hero() {
             initial={{ opacity: 0, y: reduce ? 0 : 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.1, delay: reduce ? 0 : 1, ease }}
-            className="mt-7 flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-16"
+            className="mt-7 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16"
           >
             <p className="lede max-w-[31rem] text-oat">
               Discover thoughtful home essentials, comforting favorites, and little things that make everyday living feel warmer.
