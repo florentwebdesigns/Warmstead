@@ -1,0 +1,105 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
+import { MinusIcon, PlusIcon } from "@/components/Icons";
+import { formatMoney } from "@/lib/format";
+import type { Product } from "@/lib/shopify/types";
+
+export function ProductForm({ product }: { product: Product }) {
+  const { add, busyId, error } = useCart();
+  const realOptions = product.options.filter((o) => !(o.optionValues.length === 1 && o.optionValues[0].name === "Default Title"));
+
+  const firstAvailable = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
+  const [selected, setSelected] = useState<Record<string, string>>(
+    Object.fromEntries((firstAvailable?.selectedOptions ?? []).map((o) => [o.name, o.value])),
+  );
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  const variant = useMemo(
+    () => product.variants.find((v) => v.selectedOptions.every((o) => selected[o.name] === o.value)) ?? null,
+    [product.variants, selected],
+  );
+
+  // Is a value available given the other current selections?
+  const isAvailable = (name: string, value: string) =>
+    product.variants.some(
+      (v) => v.availableForSale && v.selectedOptions.every((o) => (o.name === name ? o.value === value : selected[o.name] === o.value)),
+    );
+
+  const price = variant?.price ?? product.priceRange.minVariantPrice;
+  const compare = variant?.compareAtPrice;
+  const onSale = compare && Number(compare.amount) > Number(price.amount);
+  const max = variant?.quantityAvailable ?? 99;
+  const lowStock = variant?.quantityAvailable != null && variant.quantityAvailable > 0 && variant.quantityAvailable <= 5;
+  const busy = variant !== null && busyId === variant.id;
+
+  return (
+    <div>
+      <p className="flex items-baseline gap-3 text-2xl tabular-nums">
+        <span className={onSale ? "text-caramel-deep" : ""}>{formatMoney(price)}</span>
+        {onSale && <s className="text-lg text-walnut/70">{formatMoney(compare!)}</s>}
+      </p>
+
+      {realOptions.map((option) => (
+        <fieldset key={option.id} className="mt-8">
+          <legend className="mb-3 text-sm">
+            {option.name}: <span className="text-walnut">{selected[option.name]}</span>
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {option.optionValues.map(({ name: value }) => {
+              const on = selected[option.name] === value;
+              const ok = isAvailable(option.name, value);
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
+                  className={`min-h-11 min-w-11 border px-4 text-sm transition-colors ${
+                    on ? "border-espresso bg-espresso text-ivory" : "border-espresso/25 hover:border-espresso"
+                  } ${ok ? "" : "text-espresso/40 line-through decoration-1"}`}
+                >
+                  {value}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      ))}
+
+      <div className="mt-9 flex gap-3">
+        <div className="inline-flex items-center border border-espresso/25">
+          <button type="button" className="grid size-12 place-items-center disabled:opacity-40" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity">
+            <MinusIcon />
+          </button>
+          <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label="Quantity">
+            {qty}
+          </span>
+          <button type="button" className="grid size-12 place-items-center disabled:opacity-40" onClick={() => setQty((q) => Math.min(max, q + 1))} disabled={qty >= max} aria-label="Increase quantity">
+            <PlusIcon />
+          </button>
+        </div>
+        <button
+          type="button"
+          className="btn btn-solid flex-1"
+          disabled={!variant || !variant.availableForSale || busy}
+          onClick={async () => {
+            if (!variant) return;
+            const ok = await add(variant.id, qty);
+            if (ok) {
+              setAdded(true);
+              window.setTimeout(() => setAdded(false), 2000);
+            }
+          }}
+        >
+          {!variant ? "Unavailable" : !variant.availableForSale ? "Sold out" : busy ? "Adding…" : added ? "Added to bag" : "Add to bag"}
+        </button>
+      </div>
+      <p role="status" aria-live="polite" className="mt-3 min-h-[1.5em] text-sm">
+        {error ? <span className="text-caramel-deep">{error}</span> : lowStock ? <span className="text-walnut">Only {variant!.quantityAvailable} left</span> : null}
+      </p>
+    </div>
+  );
+}
