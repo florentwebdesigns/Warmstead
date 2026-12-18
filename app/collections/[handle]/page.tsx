@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductCard } from "@/components/product/ProductCard";
-import { PageHero } from "@/components/ui/PageHero";
+import { CollectionAmbience } from "@/components/ambient/CollectionAmbience";
+import { collectionAmbience, type Ambience } from "@/lib/ambience";
 import { SortSelect } from "@/components/ui/SortSelect";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import {
@@ -71,13 +72,32 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const art = collectionArt[handle] ?? fallbackArt;
   const title = meta?.title ?? handle;
   const description = meta?.description || art.line;
+  const fallbackSrc = meta?.image?.url ?? art.photo.src;
+  const media: Ambience = collectionAmbience[handle] ?? {
+    kind: "image",
+    src: withWidth(fallbackSrc, 1920),
+    srcSmall: withWidth(fallbackSrc, 768),
+    position: meta?.image?.url ? undefined : art.photo.position,
+  };
 
   return (
     <>
-      <PageHero kicker="Collection" title={title} intro={description} photo={art.photo} imageUrl={meta?.image?.url} />
+      <CollectionAmbience media={media} />
 
-      <section className="wrap py-14 md:py-20">
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-espresso/10 pb-5">
+      <div className="on-dark">
+      <section className="flex min-h-[clamp(26rem,74svh,46rem)] items-end pt-[var(--header-h)]">
+        <div className="wrap pt-16 pb-14 md:pb-20">
+          <p className="marker mb-5 flex items-center gap-4 text-oat">
+            <span aria-hidden="true" className="h-px w-10 bg-caramel" />
+            {handle === "all" ? "Everything Warmstead" : "Collection"}
+          </p>
+          <h1 className="display max-w-[16ch] text-[clamp(2.8rem,1.6rem+4.6vw,6.5rem)] text-ivory [text-shadow:0_2px_30px_rgba(30,20,13,0.35)]">{title}</h1>
+          {description && <p className="lede mt-5 max-w-xl text-oat">{description}</p>}
+        </div>
+      </section>
+
+      <section className="wrap pt-6 pb-24 md:pb-32">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-espresso/15 pb-5">
           <p className="text-sm text-walnut tabular-nums">
             {products.length === 0 ? "No pieces yet" : `${products.length}${pageInfo.hasNextPage ? "+" : ""} ${products.length === 1 ? "piece" : "pieces"}`}
           </p>
@@ -127,6 +147,15 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           </div>
         )}
       </section>
+      </div>
     </>
   );
+}
+
+/** Ask Shopify's CDN for a sized rendition; other URLs are returned unchanged. */
+function withWidth(src: string, width: number) {
+  if (!src.startsWith("https://cdn.shopify.com")) return src;
+  const url = new URL(src);
+  url.searchParams.set("width", String(width));
+  return url.toString();
 }

@@ -5,7 +5,7 @@ import { photos } from "@/lib/site";
 
 export function Gifting() {
   return (
-    <section aria-labelledby="gifting-heading" className="relative overflow-hidden bg-walnut text-ivory" style={{ ["--flame" as string]: "var(--color-oat)" }}>
+    <section aria-labelledby="gifting-heading" className="relative overflow-hidden text-ivory" style={{ ["--flame" as string]: "var(--color-oat)" }}>
       <div className="wrap grid gap-14 py-[clamp(5rem,10vw,9rem)] lg:grid-cols-12 lg:items-center lg:gap-8">
         <div className="order-2 lg:order-1 lg:col-span-5">
           <Reveal>

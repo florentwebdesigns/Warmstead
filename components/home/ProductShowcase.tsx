@@ -7,7 +7,7 @@ import type { ProductCard as Card } from "@/lib/shopify/types";
 /** "Just arrived": real products from Shopify, or an honest empty state. */
 export function ProductShowcase({ products, href }: { products: Card[]; href: string }) {
   return (
-    <section aria-labelledby="arrivals-heading" className="bg-linen py-[clamp(5rem,9vw,8rem)]">
+    <section aria-labelledby="arrivals-heading" className="py-[clamp(5rem,9vw,8rem)]">
       <div className="wrap">
         <div className="mb-12 flex items-end justify-between gap-6">
           <Reveal>

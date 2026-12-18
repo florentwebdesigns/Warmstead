@@ -18,7 +18,7 @@ export function SortSelect({ options, value }: { options: { value: string; label
           next.delete("after");
           router.push(`${pathname}?${next.toString()}`, { scroll: false });
         }}
-        className="appearance-none border-b border-espresso/30 bg-transparent py-1.5 pr-6 font-medium outline-none focus:border-espresso"
+        className="appearance-none border-b border-espresso/30 bg-transparent py-1.5 pr-6 font-medium outline-none focus:border-espresso [&>option]:text-[#302016]"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

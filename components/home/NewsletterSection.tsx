@@ -5,7 +5,7 @@ import { photos } from "@/lib/site";
 
 export function NewsletterSection() {
   return (
-    <section aria-labelledby="newsletter-heading" className="relative isolate overflow-hidden bg-oat">
+    <section aria-labelledby="newsletter-heading" className="relative isolate overflow-hidden">
       <div className="wrap grid items-stretch gap-0 lg:grid-cols-2">
         <div className="flex flex-col justify-center py-[clamp(4.5rem,8vw,8rem)] lg:pr-20">
           <Reveal>

@@ -6,6 +6,8 @@ import { Bestsellers } from "@/components/home/Bestsellers";
 import { Gifting } from "@/components/home/Gifting";
 import { BrandStory } from "@/components/home/BrandStory";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { FilmBackdrop } from "@/components/ambient/FilmBackdrop";
+import { homeAmbience } from "@/lib/ambience";
 import { getCollectionProducts, getCollections, getProducts } from "@/lib/shopify";
 import { featuredCollectionHandles, site } from "@/lib/site";
 
@@ -39,13 +41,15 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
-      <FeaturedCollections collections={featured} />
-      <ProductShowcase products={latest} href={arrivals?.products.length ? "/collections/new-arrivals" : "/collections/all"} />
-      <Editorial />
-      <Bestsellers products={bestsellers?.products ?? []} />
-      <Gifting />
-      <BrandStory />
-      <NewsletterSection />
+      <FilmBackdrop media={homeAmbience}>
+        <FeaturedCollections collections={featured} />
+        <ProductShowcase products={latest} href={arrivals?.products.length ? "/collections/new-arrivals" : "/collections/all"} />
+        <Editorial />
+        <Bestsellers products={bestsellers?.products ?? []} />
+        <Gifting />
+        <BrandStory />
+        <NewsletterSection />
+      </FilmBackdrop>
     </>
   );
 }
