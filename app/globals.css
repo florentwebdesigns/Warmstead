@@ -238,6 +238,63 @@
     text-underline-offset: 3px;
   }
 
+
+  /*
+   * Dark surfaces over film or wood: the brand's dark ink becomes ivory, so
+   * sections and product cards written for ivory read correctly on espresso.
+   */
+  .on-dark {
+    color: #f3ece1;
+    --color-espresso: #f8f4ed;
+    --color-walnut: #d8c6b0;
+    --color-caramel-deep: #d9a171;
+    --flame: #d9a171;
+  }
+  .on-dark .btn-solid {
+    background: #f8f4ed;
+    border-color: #f8f4ed;
+    color: #1e140d;
+  }
+  .on-dark .btn-solid:hover:not(:disabled) {
+    background: #e9dccb;
+    border-color: #e9dccb;
+  }
+  .on-dark .btn-line:hover {
+    background: #f8f4ed;
+    border-color: #f8f4ed;
+    color: #1e140d;
+  }
+  .on-dark ::selection {
+    color: #1e140d;
+  }
+
+  /*
+   * Dark walnut ground: a #3d2316 base with long, low-contrast grain drawn by
+   * SVG turbulence and faint board seams. Quiet enough to sit behind products.
+   */
+  .wood {
+    background-color: #3d2316;
+    background-image:
+      linear-gradient(to bottom, rgba(30, 20, 13, 0.55), rgba(30, 20, 13, 0) 35%, rgba(30, 20, 13, 0.35)),
+      repeating-linear-gradient(to bottom, rgba(20, 12, 7, 0) 0 238px, rgba(20, 12, 7, 0.45) 238px 240px),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='480'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.0028 0.11' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.04  0 0 0 0.9 -0.18'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>"),
+      radial-gradient(140% 90% at 30% 20%, #4a2c1c 0%, #3d2316 55%, #2c190f 100%);
+    background-size: 100% 100%, 100% 100%, 1200px 480px, 100% 100%;
+  }
+
+  /* The announcement ticker drifts left; it holds still for reduced motion. */
+  .ticker {
+    animation: ticker 38s linear infinite;
+  }
+  .ticker-wrap:hover .ticker {
+    animation-play-state: paused;
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   /* Subtle film grain laid over photography for cohesion. */
   .grain::after {
     content: "";

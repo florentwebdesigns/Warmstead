@@ -1,16 +1,42 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
+function Dot() {
+  return <span aria-hidden="true" className="mx-6 inline-block size-1 shrink-0 rounded-full bg-caramel" />;
+}
+
+/** One pass of the ticker: the welcome line, the gift link and the current offer. */
+function Run() {
+  return (
+    <span className="flex shrink-0 items-center">
+      <span>{site.announcement}</span>
+      <Dot />
+      <Link href="/collections/gifts" tabIndex={-1} className="link-quiet text-ivory">
+        Shop gifts
+      </Link>
+      <Dot />
+      <Link href={site.promo.href} tabIndex={-1} className="link-quiet font-medium text-caramel">
+        {site.promo.label}
+      </Link>
+      <Dot />
+    </span>
+  );
+}
+
 export function Announcement() {
   return (
-    <div id="announcement" className="relative z-[51] flex h-9 items-center justify-center bg-hearth px-4 text-center text-[0.75rem] tracking-[0.12em] text-oat">
-      <p>
-        {site.announcement}
-        <span aria-hidden="true" className="mx-3 hidden sm:inline-block size-1 translate-y-[-2px] rounded-full bg-caramel align-middle" />
-        <Link href="/collections/gifts" className="link-quiet hidden text-ivory sm:inline">
-          Shop gifts
-        </Link>
+    <div id="announcement" className="ticker-wrap relative z-[51] flex h-9 items-center overflow-hidden bg-hearth text-[0.75rem] tracking-[0.12em] text-oat">
+      {/* Readable, focusable version for keyboards and screen readers. */}
+      <p className="sr-only">
+        {site.announcement}{" "}
+        <Link href="/collections/gifts" className="focus:not-sr-only">Shop gifts</Link>.{" "}
+        <Link href={site.promo.href} className="focus:not-sr-only">{site.promo.label}</Link>.
       </p>
+      <div aria-hidden="true" className="ticker flex w-max whitespace-nowrap">
+        {Array.from({ length: 8 }, (_, i) => (
+          <Run key={i} />
+        ))}
+      </div>
     </div>
   );
 }

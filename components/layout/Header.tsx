@@ -25,8 +25,10 @@ export function Header({ collections }: { collections: NavCollection[] }) {
   const [offset, setOffset] = useState(36);
   const closeTimer = useRef<number | undefined>(undefined);
 
-  const overHero = pathname === "/";
-  const solid = !overHero || scrolled || menu !== "none";
+  // Pages that open on a full-bleed film or photograph and stay dark below it.
+  const immersive = pathname === "/" || pathname === "/collections" || pathname.startsWith("/collections/");
+  const solid = !immersive || menu !== "none";
+  const dusk = immersive && scrolled && menu === "none";
   const count = cart?.totalQuantity ?? 0;
 
   useEffect(() => {
@@ -67,14 +69,17 @@ export function Header({ collections }: { collections: NavCollection[] }) {
   };
 
   const tone = solid ? "text-espresso" : "text-ivory";
+  const surface = solid
+    ? "bg-ivory/95 shadow-[0_1px_0_rgba(48,32,22,0.08)] backdrop-blur-md"
+    : dusk
+      ? "bg-hearth/80 shadow-[0_1px_0_rgba(248,244,237,0.06)] backdrop-blur-md"
+      : "bg-transparent";
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 z-50 transition-[background-color,color,box-shadow] duration-500 ease-[var(--ease-hearth)] ${tone} ${
-          solid ? "bg-ivory/95 shadow-[0_1px_0_rgba(48,32,22,0.08)] backdrop-blur-md" : "bg-transparent"
-        }`}
+        className={`fixed inset-x-0 z-50 transition-[background-color,color,box-shadow] duration-500 ease-[var(--ease-hearth)] ${tone} ${surface}`}
         style={{ top: offset, ["--flame" as string]: "var(--color-caramel)" }}
         onMouseLeave={hoverClose}
       >

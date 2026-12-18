@@ -1,0 +1,36 @@
+/**
+ * Cinematic backgrounds for the homepage and collection pages.
+ * Films are served from /public/media as seamless ping-pong loops (no audio)
+ * in two sizes; photos are served as-is. Anything not listed here falls back
+ * to the collection's own photograph over the dark wood ground.
+ */
+export type Ambience =
+  | { kind: "video"; src: string; srcSmall: string; poster: string; position?: string }
+  | { kind: "image"; src: string; srcSmall: string; position?: string };
+
+const film = (name: string, position?: string): Ambience => ({
+  kind: "video",
+  src: `/media/${name}-1280.mp4`,
+  srcSmall: `/media/${name}-720.mp4`,
+  poster: `/media/${name}-poster.jpg`,
+  position,
+});
+
+const photo = (name: string, position?: string): Ambience => ({
+  kind: "image",
+  src: `/media/${name}.jpg`,
+  srcSmall: `/media/${name}-768.jpg`,
+  position,
+});
+
+/** The candlelit film that runs behind the homepage below the hero. */
+export const homeAmbience = film("ambient-candle", "50% 60%");
+
+export const collectionAmbience: Record<string, Ambience> = {
+  all: film("shop-all", "50% 55%"),
+  "home-decor": film("home-decor", "50% 50%"),
+  "candles-fragrance": film("ambient-candle", "50% 60%"),
+  "cozy-lighting": photo("cozy-lighting", "40% 45%"),
+  "blankets-throws": photo("blankets-throws", "55% 50%"),
+  gifts: photo("gifts", "50% 55%"),
+};

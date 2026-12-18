@@ -40,11 +40,11 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
               )}
             </>
           ) : (
-            <span className="absolute inset-0 grid place-items-center text-sm text-walnut">Photo coming soon</span>
+            <span className="absolute inset-0 grid place-items-center text-sm text-[#68452f]">Photo coming soon</span>
           )}
         </Link>
         <span className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
-          {!product.availableForSale && <span className="bg-ivory/90 px-2.5 py-1 text-[0.6875rem] tracking-[0.12em] uppercase">Sold out</span>}
+          {!product.availableForSale && <span className="bg-ivory/90 px-2.5 py-1 text-[#302016] text-[0.6875rem] tracking-[0.12em] uppercase">Sold out</span>}
           {product.availableForSale && sale && <span className="bg-caramel px-2.5 py-1 text-[0.6875rem] tracking-[0.12em] text-hearth uppercase">Sale</span>}
         </span>
         {product.singleVariantId && (
@@ -58,7 +58,7 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
               }
             }}
             disabled={busy}
-            className="absolute inset-x-3 bottom-3 hidden translate-y-2 bg-ivory/95 py-3 text-[0.75rem] font-medium tracking-[0.14em] uppercase opacity-0 backdrop-blur transition-all duration-500 ease-[var(--ease-hearth)] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-espresso hover:text-ivory md:block"
+            className="absolute inset-x-3 bottom-3 hidden translate-y-2 bg-ivory/95 py-3 text-[0.75rem] text-[#302016] font-medium tracking-[0.14em] uppercase opacity-0 backdrop-blur transition-all duration-500 ease-[var(--ease-hearth)] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-[#302016] hover:text-[#f8f4ed] md:block"
             aria-label={`Add ${product.title} to bag`}
           >
             {busy ? "Adding…" : added ? "Added to bag" : "Quick add"}

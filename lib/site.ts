@@ -179,6 +179,8 @@ export const site = {
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"),
   announcement: "Thoughtful gifts for every cozy moment.",
+  // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
+  promo: { label: "20% off holiday sale", href: "/collections/all" },
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
   accountUrl: process.env.NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL || "",
