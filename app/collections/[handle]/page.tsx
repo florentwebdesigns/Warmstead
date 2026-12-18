@@ -84,7 +84,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     <>
       <CollectionAmbience media={media} />
 
-      <div className="on-dark">
+      <div className="on-dark relative z-10">
       <section className="flex min-h-[clamp(26rem,74svh,46rem)] items-end pt-[var(--header-h)]">
         <div className="wrap pt-16 pb-14 md:pb-20">
           <p className="marker mb-5 flex items-center gap-4 text-oat">
