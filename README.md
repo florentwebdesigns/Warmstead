@@ -48,7 +48,7 @@ collection, falling back to the newest products.
 | --- | --- | --- | --- |
 | `SHOPIFY_STORE_DOMAIN` | yes | no | `ddc13t-5t.myshopify.com` |
 | `SHOPIFY_STOREFRONT_ACCESS_TOKEN` | yes | keep private | Storefront API token (used server-side only) |
-| `NEXT_PUBLIC_SITE_URL` | yes | no | Canonical site URL for SEO, sitemap and Open Graph |
+| `NEXT_PUBLIC_SITE_URL` | recommended | no | Canonical site URL for SEO, sitemap and Open Graph. On Vercel it falls back to the production `.vercel.app` domain until you add your own |
 | `SHOPIFY_STOREFRONT_API_VERSION` | no | no | Defaults to `2026-10` |
 | `SHOPIFY_STOREFRONT_INVENTORY` | no | no | `true` if the token has the inventory scope |
 | `SHOPIFY_ADMIN_ACCESS_TOKEN` | no | **yes** | Custom app token with `write_customers`, for newsletter sign-ups |

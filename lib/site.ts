@@ -172,7 +172,12 @@ export const site = {
   tagline: "Little Things. Cozier Living.",
   description:
     "Warmstead is a home and lifestyle shop for thoughtful home essentials, cozy comforts and gifts that make everyday living feel warmer.",
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000",
+  // Falls back to the Vercel production domain, then localhost for development.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
   announcement: "Thoughtful gifts for every cozy moment.",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
