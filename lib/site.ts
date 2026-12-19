@@ -181,7 +181,8 @@ export const site = {
   announcement: "Thoughtful gifts for every cozy moment.",
   // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
   promo: { label: "20% off holiday sale", href: "/collections/all" },
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "",
+  // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "florentwebdesigns@gmail.com",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
   accountUrl: process.env.NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL || "",
   socials: [

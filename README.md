@@ -55,7 +55,7 @@ collection, falling back to the newest products.
 | `SHOPIFY_ADMIN_API_VERSION` | no | no | Defaults to `2026-10` |
 | `SHOPIFY_WEBHOOK_SECRET` | no | **yes** | Verifies Shopify webhooks sent to `/api/revalidate` |
 | `NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL` | no | no | Shopify customer accounts URL |
-| `NEXT_PUBLIC_SUPPORT_EMAIL` | no | no | Shown on the contact page |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | no | no | Shown on the contact page. Overrides the default address in `lib/site.ts` |
 | `NEXT_PUBLIC_INSTAGRAM_URL`, `_TIKTOK_URL`, `_PINTEREST_URL`, `_FACEBOOK_URL` | no | no | Footer social links (hidden when empty) |
 
 Never prefix a secret with `NEXT_PUBLIC_`; those values are sent to the browser.
