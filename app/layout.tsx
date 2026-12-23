@@ -37,6 +37,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: { icon: "/icon.svg" },
+  // The site has its own warm palette; ask the Dark Reader extension not to recolor it.
+  other: { "darkreader-lock": "true" },
 };
 
 export const viewport: Viewport = {
