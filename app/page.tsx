@@ -2,7 +2,6 @@ import { Hero } from "@/components/home/Hero";
 import { FeaturedCollections } from "@/components/home/FeaturedCollections";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
 import { Editorial } from "@/components/home/Editorial";
-import { Bestsellers } from "@/components/home/Bestsellers";
 import { Gifting } from "@/components/home/Gifting";
 import { BrandStory } from "@/components/home/BrandStory";
 import { NewsletterSection } from "@/components/home/NewsletterSection";
@@ -14,10 +13,9 @@ import { featuredCollectionHandles, site } from "@/lib/site";
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [collections, arrivals, bestsellers] = await Promise.all([
+  const [collections, arrivals] = await Promise.all([
     getCollections(),
     getCollectionProducts("new-arrivals", { first: 8, sort: "newest" }),
-    getCollectionProducts("best-sellers", { first: 5 }),
   ]);
 
   // Prefer the merchant's "New Arrivals" collection; fall back to the newest products.
@@ -25,7 +23,7 @@ export default async function HomePage() {
 
   const featured = featuredCollectionHandles
     .map((h) => collections.find((c) => c.handle === h))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+    .filter((c): c is NonNullable<typeof c> => Boolean(c) && c?.hasProducts !== false);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -42,10 +40,9 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
       <FilmBackdrop media={homeAmbience}>
-        <FeaturedCollections collections={featured} />
         <ProductShowcase products={latest} href={arrivals?.products.length ? "/collections/new-arrivals" : "/collections/all"} />
+        <FeaturedCollections collections={featured} />
         <Editorial />
-        <Bestsellers products={bestsellers?.products ?? []} />
         <Gifting />
         <BrandStory />
         <NewsletterSection />

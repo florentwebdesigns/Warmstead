@@ -130,12 +130,14 @@ export async function getCollections(): Promise<Collection[]> {
   if (!isShopifyConfigured) return collectionSnapshot;
   return safe(
     async () => {
-      const data = await shopifyFetch<{ collections: Nodes<Collection> }>({
+      const data = await shopifyFetch<{ collections: Nodes<Collection & { products: Nodes<{ id: string }> }> }>({
         query: getCollectionsQuery,
         tags: [TAGS.collections],
       });
       // "frontpage" is Shopify's internal home-page collection, not a real category.
-      return data.collections.nodes.filter((c) => c.handle !== "frontpage");
+      return data.collections.nodes
+        .filter((c) => c.handle !== "frontpage")
+        .map(({ products, ...c }) => ({ ...c, hasProducts: products.nodes.length > 0 }));
     },
     [],
     "getCollections",

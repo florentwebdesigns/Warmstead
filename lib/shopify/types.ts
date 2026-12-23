@@ -58,6 +58,8 @@ export type Collection = {
   description: string;
   image: Image | null;
   seo: { title: string | null; description: string | null };
+  /** False when the collection has no products available on this storefront. */
+  hasProducts?: boolean;
 };
 
 export type CollectionWithProducts = Collection & {

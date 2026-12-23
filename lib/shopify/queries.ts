@@ -113,7 +113,7 @@ const cartFragment = /* GraphQL */ `
 export const getCollectionsQuery = /* GraphQL */ `
   query Collections {
     collections(first: 50, sortKey: TITLE) {
-      nodes { ...CollectionFields }
+      nodes { ...CollectionFields products(first: 1) { nodes { id } } }
     }
   }
   ${collectionFragment}
