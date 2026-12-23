@@ -6,6 +6,7 @@ import { site } from "@/lib/site";
 const shop = [
   { label: "Shop all", href: "/collections/all" },
   { label: "New arrivals", href: "/collections/new-arrivals" },
+  { label: "Cozy Wear", href: "/collections/cozy-wear" },
   { label: "Gifts", href: "/collections/gifts" },
   { label: "All collections", href: "/collections" },
 ];

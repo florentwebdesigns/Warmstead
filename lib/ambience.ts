@@ -4,6 +4,8 @@
  * in two sizes; photos are served as-is. Anything not listed here falls back
  * to the collection's own photograph over the dark wood ground.
  */
+import { photos } from "./site";
+
 export type Ambience =
   | { kind: "video"; src: string; srcSmall: string; poster: string; position?: string }
   | { kind: "image"; src: string; srcSmall: string; position?: string };
@@ -13,6 +15,14 @@ const film = (name: string, position?: string): Ambience => ({
   src: `/media/${name}-1280.mp4`,
   srcSmall: `/media/${name}-720.mp4`,
   poster: `/media/${name}-poster.jpg`,
+  position,
+});
+
+/** A photo kept in Shopify Files, sized by Shopify's CDN instead of a local copy. */
+const shopifyPhoto = (url: string, position?: string): Ambience => ({
+  kind: "image",
+  src: `${url}&width=1376`,
+  srcSmall: `${url}&width=768`,
   position,
 });
 
@@ -33,4 +43,5 @@ export const collectionAmbience: Record<string, Ambience> = {
   "cozy-lighting": photo("cozy-lighting", "40% 45%"),
   "blankets-throws": photo("blankets-throws", "55% 50%"),
   gifts: photo("gifts", "50% 55%"),
+  "cozy-wear": shopifyPhoto(photos.restingWindow.src, "28% 50%"),
 };

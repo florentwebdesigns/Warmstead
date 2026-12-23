@@ -148,6 +148,7 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
   "cozy-lighting": { photo: photos.bedsideLamp, line: "Lamps and soft glow for the hours after the sun goes down." },
   "home-decor": { photo: photos.branchJug, line: "Quiet objects that make a shelf, a table or a corner feel finished." },
   gifts: { photo: photos.tyingTwine, line: "Thoughtful things, ready to wrap and give." },
+  "cozy-wear": { photo: photos.restingWindow, line: "Soft layers and warm footwear for slow mornings and cold evenings." },
   plushies: { photo: photos.teddyWindow, line: "Soft company for little ones, and for the rest of us." },
   "seasonal-collections": { photo: photos.mugByTree, line: "What we reach for as the seasons turn." },
   "new-arrivals": { photo: photos.restingWindow, line: "The newest little things to come home." },
@@ -160,11 +161,12 @@ export const fallbackArt = { photo: photos.lampGlow, line: "" };
 /** Collections highlighted on the home page, in order. Missing handles are skipped. */
 export const featuredCollectionHandles = [
   "blankets-throws",
-  "candles-fragrance",
+  "cozy-wear",
   "cozy-lighting",
   "home-decor",
   "gifts",
   "new-arrivals",
+  "candles-fragrance",
 ];
 
 export const site = {
