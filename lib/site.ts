@@ -151,7 +151,7 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
   "cozy-wear": { photo: photos.restingWindow, line: "Soft layers and warm footwear for slow mornings and cold evenings." },
   plushies: { photo: photos.teddyWindow, line: "Soft company for little ones, and for the rest of us." },
   "seasonal-collections": { photo: photos.mugByTree, line: "What we reach for as the seasons turn." },
-  "new-arrivals": { photo: photos.restingWindow, line: "The newest little things to come home." },
+  "new-arrivals": { photo: photos.packagePineCones, line: "The newest little things to come home." },
   "best-sellers": { photo: photos.slowMorning, line: "The pieces our customers come back for." },
   all: { photo: photos.lampGlow, line: "Everything we carry, in one place." },
 };
