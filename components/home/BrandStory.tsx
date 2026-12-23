@@ -20,8 +20,8 @@ export function BrandStory() {
       <div className="wrap grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
         <ImageReveal className="relative aspect-[16/10] overflow-hidden bg-hearth lg:col-span-7">
           <Image
-            src={photos.packagePineCones.src}
-            alt={photos.packagePineCones.alt}
+            src={photos.knitting.src}
+            alt={photos.knitting.alt}
             fill
             sizes="(min-width: 1024px) 55vw, 100vw"
             className="object-cover"
