@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getCollections } from "@/lib/shopify";
-import { collectionArt, fallbackArt, site, stripCollectionHandles, stripHiddenHandles } from "@/lib/site";
+import { collectionArt, fallbackArt, shopperCollections, site } from "@/lib/site";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -55,14 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     photo: collectionArt[c.handle]?.photo ?? fallbackArt.photo,
     imageUrl: collectionArt[c.handle] ? null : (c.image?.url ?? null),
   }));
-  const rank = (h: string) => {
-    const i = stripCollectionHandles.indexOf(h);
-    return i === -1 ? stripCollectionHandles.length : i;
-  };
-  const strip = collections
-    .filter((c) => c.hasProducts !== false && !stripHiddenHandles.includes(c.handle))
-    .sort((a, b) => rank(a.handle) - rank(b.handle))
-    .map((c) => nav.find((n) => n.handle === c.handle)!);
+  const strip = shopperCollections(collections).map((c) => nav.find((n) => n.handle === c.handle)!);
 
   return (
     <html lang="en" className={`${newsreader.variable} ${hanken.variable}`}>

@@ -1,53 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ImageReveal, Reveal } from "@/components/motion/Reveal";
+import { Reveal } from "@/components/motion/Reveal";
+import { ProductCard } from "@/components/product/ProductCard";
 import { photos } from "@/lib/site";
+import type { ProductCard as Card } from "@/lib/shopify/types";
 
-export function Gifting() {
+/** The gift edit: a short intro next to real gift products you can add to the bag. */
+export function Gifting({ products }: { products: Card[] }) {
   return (
-    <section aria-labelledby="gifting-heading" className="relative overflow-hidden text-ivory" style={{ ["--flame" as string]: "var(--color-oat)" }}>
-      <div className="wrap grid gap-14 py-[clamp(5rem,10vw,9rem)] lg:grid-cols-12 lg:items-center lg:gap-8">
-        <div className="order-2 lg:order-1 lg:col-span-5">
-          <Reveal>
-            <p className="marker mb-6 flex items-center gap-4 text-oat">
-              <span aria-hidden="true" className="h-px w-10 bg-caramel" />
-              The gift edit
-            </p>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h2 id="gifting-heading" className="display text-[clamp(2.6rem,1.6rem+3.4vw,5rem)]">
-              Give the feeling of coming home.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className="lede mt-6 max-w-md text-oat">
-              Soft, warm and easy to love. Thoughtful presents for hosts, homebodies and anyone who deserves a slower evening.
-            </p>
-          </Reveal>
-          <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href="/collections/gifts" className="btn btn-caramel">
-              Shop thoughtful gifts
-            </Link>
-            <Link href="/collections/seasonal-collections" className="link-draw text-[0.8125rem] font-medium tracking-[0.14em] uppercase">
-              Seasonal favorites
-            </Link>
-          </Reveal>
-        </div>
-
-        <div className="order-1 grid grid-cols-6 grid-rows-[auto_auto] gap-4 lg:order-2 lg:col-span-7 lg:gap-6">
-          <ImageReveal className="relative col-span-4 aspect-[4/5] overflow-hidden">
-            <Image src={photos.tyingTwine.src} alt={photos.tyingTwine.alt} fill sizes="(min-width: 1024px) 38vw, 66vw" className="object-cover" />
-            <div className="absolute inset-0 bg-[rgba(104,69,47,0.12)] mix-blend-multiply" />
-          </ImageReveal>
-          <div className="col-span-2 flex flex-col gap-4 pt-16 lg:gap-6 lg:pt-28">
-            <ImageReveal className="relative aspect-[3/4] overflow-hidden">
-              <Image src={photos.giftBedside.src} alt={photos.giftBedside.alt} fill sizes="20vw" className="object-cover object-[70%_50%]" />
-            </ImageReveal>
-            <ImageReveal className="relative aspect-square overflow-hidden">
-              <Image src={photos.packagePineCones.src} alt={photos.packagePineCones.alt} fill sizes="20vw" className="object-cover" />
-            </ImageReveal>
+    <section aria-labelledby="gifting-heading" className="py-[clamp(3.5rem,6vw,5.5rem)] text-ivory" style={{ ["--flame" as string]: "var(--color-oat)" }}>
+      <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+        <Reveal className="relative overflow-hidden lg:col-span-4">
+          <div className="relative flex h-full min-h-[16rem] flex-col justify-end p-6 sm:p-8">
+            <Image src={photos.tyingTwine.src} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hearth/90 via-hearth/45 to-hearth/10" />
+            <div className="relative">
+              <p className="marker mb-3 text-oat">The gift edit</p>
+              <h2 id="gifting-heading" className="display text-[clamp(1.9rem,1.4rem+1.6vw,2.75rem)] leading-[1.05]">
+                Give the feeling of coming home.
+              </h2>
+              <Link href="/collections/gifts" className="btn btn-caramel mt-6">
+                Shop gifts
+              </Link>
+            </div>
           </div>
-        </div>
+        </Reveal>
+
+        {products.length > 0 && (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 lg:col-span-8 lg:gap-x-6">
+            {products.slice(0, 4).map((p) => (
+              <li key={p.id}>
+                <ProductCard product={p} sizes="(min-width: 1024px) 15vw, (min-width: 640px) 25vw, 50vw" />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

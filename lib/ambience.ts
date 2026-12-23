@@ -4,7 +4,7 @@
  * in two sizes; photos are served as-is. Anything not listed here falls back
  * to the collection's own photograph over the dark wood ground.
  */
-import { photos } from "./site";
+import { collectionArt, fallbackArt, photos } from "./site";
 
 export type Ambience =
   | { kind: "video"; src: string; srcSmall: string; poster: string; position?: string }
@@ -45,3 +45,15 @@ export const collectionAmbience: Record<string, Ambience> = {
   gifts: photo("gifts", "50% 55%"),
   "cozy-wear": shopifyPhoto(photos.restingWindow.src, "28% 50%"),
 };
+
+/**
+ * The still image a collection page opens on: the photo backdrop, the film's
+ * poster frame, or (for collections without either) its collection photo.
+ */
+export function collectionCover(handle: string): { src: string; position?: string } {
+  const a = collectionAmbience[handle];
+  if (a?.kind === "video") return { src: a.poster, position: a.position };
+  if (a?.kind === "image") return { src: a.srcSmall, position: a.position };
+  const art = collectionArt[handle] ?? fallbackArt;
+  return { src: art.photo.src, position: art.photo.position };
+}
