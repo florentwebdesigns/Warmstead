@@ -48,7 +48,7 @@ export function ProductForm({ product }: { product: Product }) {
             {option.name}: <span className="text-walnut">{selected[option.name]}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
-            {option.optionValues.map(({ name: value }) => {
+            {sortOptionValues(option.name, option.optionValues.map((v) => v.name)).map((value) => {
               const on = selected[option.name] === value;
               const ok = isAvailable(option.name, value);
               return (
@@ -102,4 +102,19 @@ export function ProductForm({ product }: { product: Product }) {
       </p>
     </div>
   );
+}
+
+const APPAREL_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL", "6XL"];
+
+/** Size options come from suppliers in any order; show them smallest to largest. */
+function sortOptionValues(name: string, values: string[]) {
+  if (!/size/i.test(name)) return values;
+  const rank = (v: string) => {
+    const apparel = APPAREL_ORDER.indexOf(v.trim().toUpperCase());
+    if (apparel !== -1) return apparel;
+    const n = parseFloat(v);
+    return Number.isNaN(n) ? null : 100 + n;
+  };
+  if (values.some((v) => rank(v) === null)) return values;
+  return [...values].sort((a, b) => (rank(a) as number) - (rank(b) as number));
 }

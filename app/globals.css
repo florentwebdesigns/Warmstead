@@ -11,6 +11,7 @@
   --color-oat: #e9dccb;
   --color-linen: #f1e9dd;
   --color-ivory: #f8f4ed;
+  --color-paper: #ffffff; /* product photo tiles, so supplier shots on white sit flush */
   --color-hearth: #1e140d; /* the darkest warm tone, used under photography */
 
   --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
@@ -236,6 +237,30 @@
   .prose-warm a {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .prose-warm li + li {
+    margin-top: 0.35em;
+  }
+  .prose-warm table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-warm th,
+  .prose-warm td {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-espresso) 14%, transparent);
+    padding: 0.55em 0.75em 0.55em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-warm th {
+    font-weight: 500;
+  }
+  .prose-warm td p,
+  .prose-warm th p,
+  .prose-warm li p {
+    margin: 0;
   }
 
 

@@ -1,45 +1,44 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Image as Img } from "@/lib/shopify/types";
 
+/**
+ * One large photo with a single row of thumbnails underneath. Photos are shown
+ * whole (never cropped) on a soft paper tile, so supplier shots on white and
+ * styled lifestyle photos sit together calmly. The frame takes the shape of the
+ * first photo, kept between portrait 4:5 and square.
+ */
 export function ProductGallery({ images, title }: { images: Img[]; title: string }) {
   const [active, setActive] = useState(0);
   const track = useRef<HTMLDivElement>(null);
+  const thumbs = useRef<HTMLUListElement>(null);
+
+  // Keep the active thumbnail in view as the main photo changes.
+  useEffect(() => {
+    const el = thumbs.current?.children[active] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }, [active]);
 
   if (images.length === 0) {
     return <div className="grid aspect-[4/5] place-items-center bg-oat text-walnut">Photos coming soon</div>;
   }
 
+  const first = images[0];
+  const ratio = first.width && first.height ? Math.min(1, Math.max(0.8, first.width / first.height)) : 1;
+  const many = images.length > 1;
+
   const go = (i: number) => {
-    setActive(i);
-    const el = track.current?.children[i] as HTMLElement | undefined;
+    const next = (i + images.length) % images.length;
+    setActive(next);
+    const el = track.current?.children[next] as HTMLElement | undefined;
     el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
   };
 
   return (
-    <div className="lg:grid lg:grid-cols-[4.5rem_1fr] lg:gap-5">
-      {/* Thumbnails (desktop) */}
-      {images.length > 1 && (
-        <ul className="hidden flex-col gap-3 lg:flex" aria-label="Product photos">
-          {images.map((img, i) => (
-            <li key={img.url}>
-              <button
-                type="button"
-                onClick={() => go(i)}
-                aria-label={`Show photo ${i + 1} of ${images.length}`}
-                aria-current={i === active}
-                className={`relative block aspect-[4/5] w-full overflow-hidden bg-oat transition-opacity ${i === active ? "opacity-100 ring-1 ring-espresso ring-offset-2 ring-offset-ivory" : "opacity-60 hover:opacity-100"}`}
-              >
-                <Image src={img.url} alt="" fill sizes="72px" className="object-cover" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div>
+    <div>
+      <div className="group/gallery relative">
         <div
           ref={track}
           className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
@@ -50,26 +49,69 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
           }}
         >
           {images.map((img, i) => (
-            <div key={img.url} className="relative aspect-[4/5] w-full shrink-0 snap-start overflow-hidden bg-oat">
+            <div key={img.url} className="relative w-full shrink-0 snap-start overflow-hidden bg-paper" style={{ aspectRatio: ratio }}>
               <Image
                 src={img.url}
                 alt={img.altText ?? `${title}, photo ${i + 1}`}
                 fill
                 priority={i === 0}
                 sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-cover"
+                className="object-contain"
               />
             </div>
           ))}
         </div>
-        {images.length > 1 && (
-          <div className="mt-4 flex justify-center gap-2 lg:hidden" aria-hidden="true">
-            {images.map((img, i) => (
-              <span key={img.url} className={`h-px transition-all duration-500 ${i === active ? "w-8 bg-espresso" : "w-4 bg-espresso/25"}`} />
-            ))}
-          </div>
+
+        {many && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(active - 1)}
+              aria-label="Previous photo"
+              className="absolute top-1/2 left-3 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-ivory/90 text-espresso shadow-sm transition-opacity hover:bg-ivory focus-visible:opacity-100 lg:grid lg:opacity-0 lg:group-hover/gallery:opacity-100"
+            >
+              <Chevron className="rotate-180" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(active + 1)}
+              aria-label="Next photo"
+              className="absolute top-1/2 right-3 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-ivory/90 text-espresso shadow-sm transition-opacity hover:bg-ivory focus-visible:opacity-100 lg:grid lg:opacity-0 lg:group-hover/gallery:opacity-100"
+            >
+              <Chevron />
+            </button>
+            <p className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-ivory/90 px-2.5 py-1 text-xs text-espresso tabular-nums">
+              {active + 1} / {images.length}
+            </p>
+          </>
         )}
       </div>
+
+      {many && (
+        <ul ref={thumbs} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Product photos">
+          {images.map((img, i) => (
+            <li key={img.url} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                aria-current={i === active}
+                className={`relative block size-16 overflow-hidden bg-paper transition-opacity lg:size-[4.5rem] ${i === active ? "opacity-100 ring-1 ring-espresso" : "opacity-55 hover:opacity-100"}`}
+              >
+                <Image src={img.url} alt="" fill sizes="72px" className="object-contain" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
+  );
+}
+
+function Chevron({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className={`size-4 ${className}`}>
+      <path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

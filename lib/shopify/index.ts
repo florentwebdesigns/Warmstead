@@ -227,6 +227,27 @@ export async function getProduct(handle: string): Promise<Product | null> {
   );
 }
 
+/**
+ * Shopify keeps a redirect when a product's handle changes; look it up so old
+ * links (ads, bookmarks, search results) still land on the product.
+ */
+export async function getRedirect(path: string): Promise<string | null> {
+  return safe(
+    async () => {
+      const data = await shopifyFetch<{ urlRedirects: Nodes<{ path: string; target: string }> }>({
+        query: `query UrlRedirect($query: String!) { urlRedirects(first: 1, query: $query) { nodes { path target } } }`,
+        variables: { query: `path:${JSON.stringify(path)}` },
+        tags: [TAGS.products],
+      });
+      const target = data.urlRedirects.nodes.find((r) => r.path === path)?.target;
+      // Only follow redirects that stay on this site.
+      return target && target.startsWith("/") && !target.startsWith("//") ? target : null;
+    },
+    null,
+    `getRedirect(${path})`,
+  );
+}
+
 export async function getProductRecommendations(productId: string): Promise<ProductCard[]> {
   return safe(
     async () => {
