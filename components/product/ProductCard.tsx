@@ -66,8 +66,8 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
         )}
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <h3 className="title text-[1.2rem] leading-snug">
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <h3 className="title min-w-0 text-[1.2rem] leading-snug">
           <Link href={`/products/${product.handle}`}>{product.title}</Link>
         </h3>
         <p className="shrink-0 pt-0.5 text-[0.95rem] tabular-nums">

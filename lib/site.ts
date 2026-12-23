@@ -177,6 +177,17 @@ export const stripCollectionHandles = [
 ];
 export const stripHiddenHandles = ["best-sellers"];
 
+/** Collections to show shoppers, in strip order: no empty ones, no Best sellers until it's earned. */
+export function shopperCollections<T extends { handle: string; hasProducts?: boolean }>(collections: T[]): T[] {
+  const rank = (h: string) => {
+    const i = stripCollectionHandles.indexOf(h);
+    return i === -1 ? stripCollectionHandles.length : i;
+  };
+  return collections
+    .filter((c) => c.hasProducts !== false && !stripHiddenHandles.includes(c.handle))
+    .sort((a, b) => rank(a.handle) - rank(b.handle));
+}
+
 export const featuredCollectionHandles = [
   "blankets-throws",
   "cozy-wear",
@@ -204,7 +215,7 @@ export const site = {
   // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "florentwebdesigns@gmail.com",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
-  accountUrl: process.env.NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL || "",
+  accountUrl: process.env.NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL || "https://shopify.com/80795631806/account",
   socials: [
     { label: "Instagram", href: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "" },
     { label: "TikTok", href: process.env.NEXT_PUBLIC_TIKTOK_URL || "" },

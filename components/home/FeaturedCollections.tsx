@@ -1,68 +1,51 @@
+import Image from "next/image";
 import Link from "next/link";
-import { CollectionTile } from "./CollectionTile";
 import { Reveal } from "@/components/motion/Reveal";
-import { collectionArt, fallbackArt } from "@/lib/site";
+import { collectionCover } from "@/lib/ambience";
 import type { Collection } from "@/lib/shopify/types";
 
+/**
+ * "Find your corner of cozy": every collection in one row of small portrait
+ * tiles, each showing the same image its collection page opens on.
+ */
 export function FeaturedCollections({ collections }: { collections: Collection[] }) {
   if (collections.length === 0) return null;
-  const tiles = collections.map((c) => {
-    const art = collectionArt[c.handle] ?? fallbackArt;
-    return { ...c, photo: art.photo, line: c.description || art.line };
-  });
-  const [a, b, c, ...rest] = tiles;
 
   return (
-    <section aria-labelledby="collections-heading" className="py-[clamp(5rem,10vw,9rem)]">
+    <section aria-labelledby="collections-heading" className="py-[clamp(3.5rem,6vw,5.5rem)]">
       <div className="wrap">
-        <div className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex items-end justify-between gap-6 md:mb-10">
           <Reveal>
-            <h2 id="collections-heading" className="display max-w-[14ch] text-[clamp(2.6rem,1.6rem+3.6vw,5.25rem)]">
+            <h2 id="collections-heading" className="display text-[clamp(2.1rem,1.5rem+2.2vw,3.5rem)]">
               Find your corner of cozy.
             </h2>
           </Reveal>
-          <Reveal delay={0.1} className="max-w-sm md:pb-3">
-            <p className="text-walnut">Each collection is built around a different kind of comfort, from the first coffee to the last candle.</p>
-            <Link href="/collections" className="link-draw mt-5 inline-block text-[0.8125rem] font-medium tracking-[0.14em] uppercase">
-              All collections
-            </Link>
-          </Reveal>
+          <Link href="/collections" className="link-draw shrink-0 text-[0.8125rem] font-medium tracking-[0.14em] uppercase">
+            All collections
+          </Link>
         </div>
 
-        {/* Desktop: an editorial spread. Mobile: one swipeable row. */}
-        <div className="hidden gap-x-8 gap-y-16 lg:grid lg:grid-cols-12">
-          {a && (
-            <CollectionTile {...a} overlay className="lg:col-span-7 lg:row-span-2" ratio="aspect-[4/5] h-full" sizes="(min-width: 1024px) 58vw, 100vw" imageUrl={a.image?.url} imageAlt={a.image?.altText} />
-          )}
-          {b && <CollectionTile {...b} overlay className="lg:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={b.image?.url} imageAlt={b.image?.altText} />}
-          {c && <CollectionTile {...c} overlay className="lg:col-span-5" ratio="aspect-[5/4]" sizes="42vw" imageUrl={c.image?.url} imageAlt={c.image?.altText} />}
-          {rest.slice(0, 3).map((t, i) => (
-            <CollectionTile
-              key={t.handle}
-              {...t}
-              className={`lg:col-span-4 ${i === 1 ? "lg:mt-20" : ""}`}
-              ratio="aspect-[4/5]"
-              sizes="33vw"
-              imageUrl={t.image?.url}
-              imageAlt={t.image?.altText}
-            />
-          ))}
-        </div>
-
-        <div className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] lg:hidden">
-          {tiles.map((t, i) => (
-            <CollectionTile
-              key={t.handle}
-              {...t}
-              overlay
-              className={`shrink-0 snap-start ${i === 0 ? "w-[86%] md:w-[56%]" : "w-[72%] md:w-[44%]"}`}
-              ratio="aspect-[3/4]"
-              sizes="(min-width: 768px) 56vw, 86vw"
-              imageUrl={t.image?.url}
-              imageAlt={t.image?.altText}
-            />
-          ))}
-        </div>
+        <ul className="no-scrollbar -mx-[var(--gutter)] grid snap-x snap-mandatory auto-cols-[42%] grid-flow-col gap-3 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] sm:auto-cols-[28%] md:auto-cols-[22%] lg:mx-0 lg:auto-cols-[minmax(0,1fr)] lg:gap-4 lg:px-0">
+          {collections.map((c) => {
+            const cover = collectionCover(c.handle);
+            return (
+              <li key={c.handle} className="snap-start">
+                <Link href={`/collections/${c.handle}`} className="group relative block aspect-[3/4] overflow-hidden bg-hearth">
+                  <Image
+                    src={cover.src}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1024px) 15vw, (min-width: 640px) 28vw, 42vw"
+                    className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-hearth)] group-hover:scale-[1.05]"
+                    style={{ objectPosition: cover.position }}
+                  />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hearth/85 via-hearth/15 to-transparent" />
+                  <span className="title absolute inset-x-3 bottom-3 text-[1.05rem] leading-tight text-ivory lg:text-[1.15rem]">{c.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

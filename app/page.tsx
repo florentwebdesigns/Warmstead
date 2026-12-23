@@ -8,22 +8,21 @@ import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { FilmBackdrop } from "@/components/ambient/FilmBackdrop";
 import { homeAmbience } from "@/lib/ambience";
 import { getCollectionProducts, getCollections, getProducts } from "@/lib/shopify";
-import { featuredCollectionHandles, site } from "@/lib/site";
+import { shopperCollections, site } from "@/lib/site";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [collections, arrivals] = await Promise.all([
+  const [collections, arrivals, gifts] = await Promise.all([
     getCollections(),
     getCollectionProducts("new-arrivals", { first: 8, sort: "newest" }),
+    getCollectionProducts("gifts", { first: 4 }),
   ]);
 
   // Prefer the merchant's "New Arrivals" collection; fall back to the newest products.
   const latest = arrivals?.products.length ? arrivals.products : (await getProducts({ first: 8, sort: "newest" })).products;
 
-  const featured = featuredCollectionHandles
-    .map((h) => collections.find((c) => c.handle === h))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c) && c?.hasProducts !== false);
+  const featured = shopperCollections(collections);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -43,7 +42,7 @@ export default async function HomePage() {
         <ProductShowcase products={latest} href={arrivals?.products.length ? "/collections/new-arrivals" : "/collections/all"} />
         <FeaturedCollections collections={featured} />
         <Editorial />
-        <Gifting />
+        <Gifting products={gifts?.products ?? []} />
         <BrandStory />
         <NewsletterSection />
       </FilmBackdrop>

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { AccountIcon, BagIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/Icons";
 import { useCart } from "@/components/cart/CartProvider";
-import type { Photo } from "@/lib/site";
+import { site, type Photo } from "@/lib/site";
 import { CollectionStrip } from "./CollectionStrip";
 
 export type NavCollection = {
@@ -156,9 +156,9 @@ export function Header({ collections, strip = [] }: { collections: NavCollection
             >
               <SearchIcon />
             </button>
-            <Link href="/account" className="hidden p-2 sm:block" aria-label="Account">
+            <a href={site.accountUrl || "/account"} className="hidden p-2 sm:block" aria-label="Account">
               <AccountIcon />
-            </Link>
+            </a>
             <button type="button" className="relative -mr-2 p-2" aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`} onClick={openCart}>
               <BagIcon />
               {count > 0 && (
@@ -321,7 +321,7 @@ export function Header({ collections, strip = [] }: { collections: NavCollection
               <div className="mt-12 flex flex-col gap-4 border-t border-ivory/15 pt-8 text-oat">
                 <Link href="/about">About Warmstead</Link>
                 <Link href="/contact">Contact</Link>
-                <Link href="/account">Account</Link>
+                <a href={site.accountUrl || "/account"}>Account</a>
               </div>
             </nav>
           </motion.div>
