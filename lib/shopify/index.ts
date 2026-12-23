@@ -191,7 +191,9 @@ export async function getProducts({
   after,
   query,
   sort = "newest",
-}: { first?: number; after?: string; query?: string; sort?: ProductSort } = {}) {
+  maxPrice,
+}: { first?: number; after?: string; query?: string; sort?: ProductSort; maxPrice?: number } = {}) {
+  if (maxPrice) query = [query, `variants.price:<=${maxPrice}`].filter(Boolean).join(" AND ");
   const fallback = { products: [] as ProductCard[], pageInfo: { hasNextPage: false, endCursor: null as string | null } };
   return safe(
     async () => {

@@ -212,6 +212,18 @@ export const site = {
   announcement: "Thoughtful gifts for every cozy moment.",
   // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
   promo: { label: "20% off holiday sale", href: "/collections/all" },
+  /**
+   * The live automatic discount ("Holiday sale: 20% off" in Shopify). The
+   * homepage countdown disappears by itself once endsAt passes; update both
+   * here and in Shopify when the next offer starts.
+   */
+  sale: {
+    percent: 20,
+    endsAt: "2027-01-01T04:59:59Z",
+    endsLabel: "Ends December 31 at 11:59 PM ET",
+  },
+  /** Price points for "Shop by budget" on the homepage (US dollars, before discounts). */
+  budgets: [40, 60],
   // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "florentwebdesigns@gmail.com",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
@@ -232,3 +244,8 @@ export const mainNav = [
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
+
+/** True while the holiday discount in site.sale is running. */
+export function saleActive(now = Date.now()) {
+  return now < new Date(site.sale.endsAt).getTime();
+}
