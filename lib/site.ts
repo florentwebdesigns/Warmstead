@@ -159,6 +159,24 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
 export const fallbackArt = { photo: photos.lampGlow, line: "" };
 
 /** Collections highlighted on the home page, in order. Missing handles are skipped. */
+/**
+ * Order of the collection strip under the header. Collections not listed here
+ * follow in title order; empty collections are hidden until they have products.
+ * Best sellers stays off until real sales fill it.
+ */
+export const stripCollectionHandles = [
+  "new-arrivals",
+  "cozy-wear",
+  "blankets-throws",
+  "cozy-lighting",
+  "home-decor",
+  "gifts",
+  "seasonal-collections",
+  "candles-fragrance",
+  "plushies",
+];
+export const stripHiddenHandles = ["best-sellers"];
+
 export const featuredCollectionHandles = [
   "blankets-throws",
   "cozy-wear",

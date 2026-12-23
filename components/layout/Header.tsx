@@ -9,12 +9,19 @@ import { Logo } from "@/components/Logo";
 import { AccountIcon, BagIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/Icons";
 import { useCart } from "@/components/cart/CartProvider";
 import type { Photo } from "@/lib/site";
+import { CollectionStrip } from "./CollectionStrip";
 
-export type NavCollection = { handle: string; title: string; photo: Photo };
+export type NavCollection = {
+  handle: string;
+  title: string;
+  photo: Photo;
+  /** The collection's own Shopify image, used when there's no curated photo. */
+  imageUrl?: string | null;
+};
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Header({ collections }: { collections: NavCollection[] }) {
+export function Header({ collections, strip = [] }: { collections: NavCollection[]; strip?: NavCollection[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -83,7 +90,7 @@ export function Header({ collections }: { collections: NavCollection[] }) {
         style={{ top: offset, ["--flame" as string]: "var(--color-caramel)" }}
         onMouseLeave={hoverClose}
       >
-        <div className="wrap grid h-[var(--header-h)] grid-cols-[1fr_auto_1fr] items-center">
+        <div className="wrap grid h-[var(--bar-h)] grid-cols-[1fr_auto_1fr] items-center">
           {/* Left */}
           <nav aria-label="Primary" className="flex items-center gap-1">
             <button
@@ -162,6 +169,8 @@ export function Header({ collections }: { collections: NavCollection[] }) {
             </button>
           </div>
         </div>
+
+        <CollectionStrip collections={strip} pathname={pathname} light={!solid} />
 
         {/* Collections panel */}
         <AnimatePresence>
@@ -271,7 +280,7 @@ export function Header({ collections }: { collections: NavCollection[] }) {
             transition={{ duration: reduce ? 0 : 0.35 }}
             style={{ ["--flame" as string]: "var(--color-caramel)" }}
           >
-            <div className="wrap flex h-[var(--header-h)] items-center justify-between">
+            <div className="wrap flex h-[var(--bar-h)] items-center justify-between">
               <button type="button" className="-ml-2 p-2" aria-label="Close menu" onClick={() => setMenu("none")} autoFocus>
                 <CloseIcon />
               </button>

@@ -26,7 +26,9 @@
 @layer base {
   :root {
     color-scheme: light;
-    --header-h: 4.75rem;
+    --bar-h: 4.75rem; /* logo + navigation row */
+    --strip-h: 3.5rem; /* collection strip under it */
+    --header-h: calc(var(--bar-h) + var(--strip-h));
     --gutter: clamp(1.25rem, 4vw, 3.5rem);
   }
 
@@ -338,6 +340,12 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* Soft fade at whichever edge still has more to scroll. */
+  .fade-x {
+    --fade-l: 0px;
+    --fade-r: 0px;
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
   }
 }
 

@@ -7,7 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getCollections } from "@/lib/shopify";
-import { collectionArt, fallbackArt, site } from "@/lib/site";
+import { collectionArt, fallbackArt, site, stripCollectionHandles, stripHiddenHandles } from "@/lib/site";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -53,7 +53,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     handle: c.handle,
     title: c.title,
     photo: collectionArt[c.handle]?.photo ?? fallbackArt.photo,
+    imageUrl: collectionArt[c.handle] ? null : (c.image?.url ?? null),
   }));
+  const rank = (h: string) => {
+    const i = stripCollectionHandles.indexOf(h);
+    return i === -1 ? stripCollectionHandles.length : i;
+  };
+  const strip = collections
+    .filter((c) => c.hasProducts !== false && !stripHiddenHandles.includes(c.handle))
+    .sort((a, b) => rank(a.handle) - rank(b.handle))
+    .map((c) => nav.find((n) => n.handle === c.handle)!);
 
   return (
     <html lang="en" className={`${newsreader.variable} ${hanken.variable}`}>
@@ -63,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <CartProvider>
           <Announcement />
-          <Header collections={nav} />
+          <Header collections={nav} strip={strip} />
           <main id="main">{children}</main>
           <Footer />
           <CartDrawer />
