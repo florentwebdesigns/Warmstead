@@ -15,9 +15,9 @@ import {
   type CollectionSort,
   type ProductCard as Card,
 } from "@/lib/shopify";
-import { collectionArt, fallbackArt } from "@/lib/site";
+import { collectionArt, fallbackArt, saleActive, site } from "@/lib/site";
 
-type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ sort?: string; after?: string }> };
+type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ sort?: string; after?: string; max?: string }> };
 
 const sorts: { value: CollectionSort; label: string }[] = [
   { value: "featured", label: "Featured" },
@@ -49,7 +49,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const { handle } = await params;
-  const { sort: rawSort, after } = await searchParams;
+  const { sort: rawSort, after, max: rawMax } = await searchParams;
+  // Shop by budget: only on "Shop all", only whole-dollar ceilings.
+  const max = handle === "all" && /^\d{1,4}$/.test(rawMax ?? "") ? Number(rawMax) : undefined;
+  const keep = max ? `&max=${max}` : "";
   const sort = (sorts.find((s) => s.value === rawSort)?.value ?? (handle === "all" ? "newest" : "featured")) as CollectionSort;
 
   const meta = await resolve(handle);
@@ -59,7 +62,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   let pageInfo = { hasNextPage: false, endCursor: null as string | null };
 
   if (handle === "all") {
-    const res = await getProducts({ first: 24, after, sort: sort === "featured" ? "newest" : sort });
+    const res = await getProducts({ first: 24, after, sort: sort === "featured" ? "newest" : sort, maxPrice: max });
     products = res.products;
     pageInfo = res.pageInfo;
   } else {
@@ -70,8 +73,8 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   }
 
   const art = collectionArt[handle] ?? fallbackArt;
-  const title = meta?.title ?? handle;
-  const description = meta?.description || art.line;
+  const title = max ? `Under $${max}` : (meta?.title ?? handle);
+  const description = max ? `Everything we carry for $${max} or less${saleActive() ? `, before your ${site.sale.percent}% holiday discount` : ""}.` : meta?.description || art.line;
   const fallbackSrc = meta?.image?.url ?? art.photo.src;
   const media: Ambience = collectionAmbience[handle] ?? {
     kind: "image",
@@ -120,11 +123,11 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             {pageInfo.hasNextPage && pageInfo.endCursor && (
               <div className="mt-16 flex justify-center gap-4">
                 {after && (
-                  <Link href={`/collections/${handle}?sort=${sort}`} className="btn btn-line">
+                  <Link href={`/collections/${handle}?sort=${sort}${keep}`} className="btn btn-line">
                     Back to start
                   </Link>
                 )}
-                <Link href={`/collections/${handle}?sort=${sort}&after=${encodeURIComponent(pageInfo.endCursor)}`} className="btn btn-solid">
+                <Link href={`/collections/${handle}?sort=${sort}${keep}&after=${encodeURIComponent(pageInfo.endCursor)}`} className="btn btn-solid">
                   Show more
                 </Link>
               </div>
