@@ -121,7 +121,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 ))}
                 <InfoSection title="Shipping and returns">
                   <p className="text-[0.975rem] text-walnut">
-                    Shipping costs and delivery times are shown at checkout. Read our{" "}
+                    Flat $8 shipping in the US. Estimated delivery is 8 to 18 business days. Unused items can be returned within 30 days of delivery. Read our{" "}
                     <Link href="/policies/shipping-policy" className="underline underline-offset-4">
                       shipping policy
                     </Link>{" "}

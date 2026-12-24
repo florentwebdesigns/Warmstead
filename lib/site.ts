@@ -153,7 +153,7 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
   "seasonal-collections": { photo: photos.mugByTree, line: "What we reach for as the seasons turn." },
   "holiday-sale": { photo: photos.holidayCandles, line: "20% off a hand-picked edit. Prices are already marked down, through December 31." },
   "new-arrivals": { photo: photos.packagePineCones, line: "The newest little things to come home." },
-  "best-sellers": { photo: photos.slowMorning, line: "The pieces our customers come back for." },
+  "best-sellers": { photo: photos.slowMorning, line: "A few favorites, picked by Warmstead." },
   all: { photo: photos.lampGlow, line: "Everything we carry, in one place." },
 };
 
@@ -230,7 +230,7 @@ export const site = {
   /** Price points for "Shop by budget" on the homepage (US dollars, current selling prices). */
   budgets: [40, 60],
   // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "florentwebdesigns@gmail.com",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "officialwarmstead@gmail.com",
   /** Shopify customer accounts URL, e.g. https://shopify.com/12345/account */
   accountUrl: process.env.NEXT_PUBLIC_SHOPIFY_ACCOUNT_URL || "https://shopify.com/80795631806/account",
   socials: [
