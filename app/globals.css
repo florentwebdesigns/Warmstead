@@ -12,6 +12,7 @@
   --color-linen: #f1e9dd;
   --color-ivory: #f8f4ed;
   --color-paper: #ffffff; /* product photo tiles, so supplier shots on white sit flush */
+  --color-sale: #b3261e; /* holiday red for sale prices and badges (AA on ivory) */
   --color-hearth: #1e140d; /* the darkest warm tone, used under photography */
 
   --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
@@ -275,6 +276,7 @@
     --color-espresso: #f8f4ed;
     --color-walnut: #d8c6b0;
     --color-caramel-deep: #d9a171;
+    --color-sale: #ff8a7a;
     --flame: #d9a171;
   }
   .on-dark .btn-solid {

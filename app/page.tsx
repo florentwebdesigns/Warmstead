@@ -30,7 +30,8 @@ export default async function HomePage() {
   // Prefer the merchant's "New Arrivals" collection; fall back to the newest products.
   const latest = arrivals?.products.length ? arrivals.products : (await getProducts({ first: 8, sort: "newest" })).products;
 
-  const featured = shopperCollections(collections);
+  // The sale card below already leads to the Holiday Sale, so the tile row skips it.
+  const featured = shopperCollections(collections).filter((c) => c.handle !== "holiday-sale");
 
   const jsonLd = {
     "@context": "https://schema.org",

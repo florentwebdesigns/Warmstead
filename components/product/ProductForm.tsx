@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { MinusIcon, PlusIcon } from "@/components/Icons";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, percentOff } from "@/lib/format";
 import type { Product } from "@/lib/shopify/types";
 
 export function ProductForm({ product, initialVariantId }: { product: Product; initialVariantId?: string }) {
@@ -41,8 +41,18 @@ export function ProductForm({ product, initialVariantId }: { product: Product; i
   return (
     <div>
       <p className="flex items-baseline gap-3 text-2xl tabular-nums">
-        <span className={onSale ? "text-caramel-deep" : ""}>{formatMoney(price)}</span>
-        {onSale && <s className="text-lg text-walnut/70">{formatMoney(compare!)}</s>}
+        <span className={onSale ? "font-semibold text-sale" : ""}>{formatMoney(price)}</span>
+        {onSale && (
+          <>
+            <s className="text-lg text-walnut/70">
+              <span className="sr-only">was </span>
+              {formatMoney(compare!)}
+            </s>
+            <span className="self-center rounded-full bg-[#b3261e] px-3 py-1 text-[0.75rem] font-semibold tracking-[0.04em] text-white">
+              Save {percentOff(price, compare!)}%
+            </span>
+          </>
+        )}
       </p>
 
       {realOptions.map((option) => (

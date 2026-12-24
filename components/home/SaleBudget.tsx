@@ -26,12 +26,12 @@ export function SaleBudget({ tiers }: { tiers: BudgetTier[] }) {
             <div className="flex h-full flex-col justify-center gap-6 p-6 sm:p-9">
               <div>
                 <p className="marker text-caramel">Holiday sale</p>
-                <h2 className="display mt-3 text-[clamp(2.2rem,1.6rem+2.2vw,3.5rem)] leading-[1.02]">{sale.percent}% off everything</h2>
-                <p className="mt-3 max-w-md text-oat">No code needed. The discount comes off automatically at checkout. {sale.endsLabel}.</p>
+                <h2 className="display mt-3 text-[clamp(2.2rem,1.6rem+2.2vw,3.5rem)] leading-[1.02]">{sale.percent}% off selected pieces</h2>
+                <p className="mt-3 max-w-md text-oat">Sale prices are already marked down on the pieces in our Holiday Sale. No code needed. {sale.endsLabel}.</p>
               </div>
               <SaleCountdown endsAt={sale.endsAt} />
               <div>
-                <Link href="/collections/all" className="btn btn-caramel">
+                <Link href={sale.href} className="btn btn-caramel">
                   Shop the sale
                 </Link>
               </div>
