@@ -6,13 +6,16 @@ import { MinusIcon, PlusIcon } from "@/components/Icons";
 import { formatMoney } from "@/lib/format";
 import type { Product } from "@/lib/shopify/types";
 
-export function ProductForm({ product }: { product: Product }) {
+export function ProductForm({ product, initialVariantId }: { product: Product; initialVariantId?: string }) {
   const { add, busyId, error } = useCart();
   const realOptions = product.options.filter((o) => !(o.optionValues.length === 1 && o.optionValues[0].name === "Default Title"));
 
-  const firstAvailable = product.variants.find((v) => v.availableForSale) ?? product.variants[0];
+  const initial =
+    product.variants.find((v) => v.id === initialVariantId) ??
+    product.variants.find((v) => v.availableForSale) ??
+    product.variants[0];
   const [selected, setSelected] = useState<Record<string, string>>(
-    Object.fromEntries((firstAvailable?.selectedOptions ?? []).map((o) => [o.name, o.value])),
+    Object.fromEntries((initial?.selectedOptions ?? []).map((o) => [o.name, o.value])),
   );
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);

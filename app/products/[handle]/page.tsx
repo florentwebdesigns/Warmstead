@@ -7,10 +7,20 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { descriptionSummary, parseDescription } from "@/lib/description";
 import { getProduct, getProductRecommendations, getRedirect } from "@/lib/shopify";
 import { site } from "@/lib/site";
+import type { Product } from "@/lib/shopify/types";
 
 export const revalidate = 300;
 
-type Props = { params: Promise<{ handle: string }> };
+type Props = {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ variant?: string | string[] }>;
+};
+
+/** Google Shopping links carry ?variant=ID; find that color and size so the page opens on it. */
+function findLinkedVariant(product: Product, id: string | string[] | undefined) {
+  if (typeof id !== "string") return undefined;
+  return product.variants.find((v) => v.id === `gid://shopify/ProductVariant/${id}`);
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { handle } = await params;
@@ -25,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { handle } = await params;
+  const { variant: variantId } = await searchParams;
   const product = await getProduct(handle);
   if (!product) {
     const moved = await getRedirect(`/products/${handle}`);
@@ -35,6 +46,8 @@ export default async function ProductPage({ params }: Props) {
   }
   const recommendations = await getProductRecommendations(product.id);
   const description = parseDescription(product.descriptionHtml);
+  const linked = findLinkedVariant(product, variantId);
+  const productUrl = `${site.url}/products/${product.handle}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -43,14 +56,23 @@ export default async function ProductPage({ params }: Props) {
     description: product.description,
     image: product.images.map((i) => i.url),
     brand: product.vendor ? { "@type": "Brand", name: product.vendor } : undefined,
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: product.priceRange.minVariantPrice.currencyCode,
-      lowPrice: product.priceRange.minVariantPrice.amount,
-      highPrice: product.priceRange.maxVariantPrice.amount,
-      availability: product.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site.url}/products/${product.handle}`,
-    },
+    // A link to one color and size must state that exact price, or Google flags a price mismatch.
+    offers: linked
+      ? {
+          "@type": "Offer",
+          priceCurrency: linked.price.currencyCode,
+          price: linked.price.amount,
+          availability: linked.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          url: `${productUrl}?variant=${variantId}`,
+        }
+      : {
+          "@type": "AggregateOffer",
+          priceCurrency: product.priceRange.minVariantPrice.currencyCode,
+          lowPrice: product.priceRange.minVariantPrice.amount,
+          highPrice: product.priceRange.maxVariantPrice.amount,
+          availability: product.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          url: productUrl,
+        },
   };
 
   return (
@@ -79,7 +101,7 @@ export default async function ProductPage({ params }: Props) {
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
-            <ProductGallery images={product.images} title={product.title} />
+            <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={product.title} />
           </div>
           <div className="min-w-0 lg:col-span-5">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
@@ -89,7 +111,7 @@ export default async function ProductPage({ params }: Props) {
                 <div className="prose-warm mt-5 text-[1.0125rem] text-walnut" dangerouslySetInnerHTML={{ __html: description.intro }} />
               )}
               <div className="mt-6">
-                <ProductForm product={product} />
+                <ProductForm key={linked?.id} product={product} initialVariantId={linked?.id} />
               </div>
               <div className="mt-10 border-t border-espresso/15">
                 {description.sections.map((section, i) => (
@@ -134,6 +156,11 @@ export default async function ProductPage({ params }: Props) {
       )}
     </>
   );
+}
+
+/** Lead with the photo of the linked color, so shoppers see what they clicked on. */
+function linkedImageFirst(images: Product["images"], first: Product["images"][number] | null | undefined) {
+  return first ? [first, ...images.filter((i) => i.url !== first.url)] : images;
 }
 
 /** One collapsible row in the product information list. */
