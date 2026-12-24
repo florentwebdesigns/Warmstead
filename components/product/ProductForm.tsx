@@ -58,7 +58,7 @@ export function ProductForm({ product, initialVariantId }: { product: Product; i
       {realOptions.map((option) => (
         <fieldset key={option.id} className="mt-8">
           <legend className="mb-3 text-sm">
-            {option.name}: <span className="text-walnut">{selected[option.name]}</span>
+            {optionLabel(option.name, option.optionValues.map((v) => v.name))}: <span className="text-walnut">{selected[option.name]}</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {sortOptionValues(option.name, option.optionValues.map((v) => v.name)).map((value) => {
@@ -115,6 +115,11 @@ export function ProductForm({ product, initialVariantId }: { product: Product; i
       </p>
     </div>
   );
+}
+
+/** Google needs the option named plain "Size", so say here when the values are EU shoe sizes such as 38-39. */
+function optionLabel(name: string, values: string[]) {
+  return name === "Size" && values.every((v) => /^(3[5-9]|4[0-9])-(3[5-9]|4[0-9])$/.test(v)) ? "Size (EU)" : name;
 }
 
 const APPAREL_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "XXXL", "3XL", "4XL", "5XL", "6XL"];
