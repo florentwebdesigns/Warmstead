@@ -15,7 +15,7 @@ import {
   type CollectionSort,
   type ProductCard as Card,
 } from "@/lib/shopify";
-import { collectionArt, fallbackArt, saleActive, site } from "@/lib/site";
+import { collectionArt, fallbackArt } from "@/lib/site";
 
 type Props = { params: Promise<{ handle: string }>; searchParams: Promise<{ sort?: string; after?: string; max?: string }> };
 
@@ -74,7 +74,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
 
   const art = collectionArt[handle] ?? fallbackArt;
   const title = max ? `Under $${max}` : (meta?.title ?? handle);
-  const description = max ? `Everything we carry for $${max} or less${saleActive() ? `, before your ${site.sale.percent}% holiday discount` : ""}.` : meta?.description || art.line;
+  const description = max ? `Everything we carry for $${max} or less.` : meta?.description || art.line;
   const fallbackSrc = meta?.image?.url ?? art.photo.src;
   const media: Ambience = collectionAmbience[handle] ?? {
     kind: "image",

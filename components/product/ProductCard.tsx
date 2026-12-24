@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
-import { formatMoney, isOnSale } from "@/lib/format";
+import { formatMoney, isOnSale, percentOff } from "@/lib/format";
 import type { ProductCard as Card } from "@/lib/shopify/types";
 
 export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw", priority = false }: { product: Card; sizes?: string; priority?: boolean }) {
   const { add, busyId } = useCart();
   const [added, setAdded] = useState(false);
   const sale = isOnSale(product);
+  const off = sale ? percentOff(product.priceRange.minVariantPrice, product.compareAtPriceRange.minVariantPrice) : 0;
   const { minVariantPrice, maxVariantPrice } = product.priceRange;
   const from = minVariantPrice.amount !== maxVariantPrice.amount;
   const busy = product.singleVariantId !== null && busyId === product.singleVariantId;
@@ -45,7 +46,11 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
         </Link>
         <span className="pointer-events-none absolute top-3 left-3 flex flex-col items-start gap-1.5">
           {!product.availableForSale && <span className="bg-ivory/90 px-2.5 py-1 text-[#302016] text-[0.6875rem] tracking-[0.12em] uppercase">Sold out</span>}
-          {product.availableForSale && sale && <span className="bg-caramel px-2.5 py-1 text-[0.6875rem] tracking-[0.12em] text-hearth uppercase">Sale</span>}
+          {product.availableForSale && sale && (
+            <span className="rounded-full bg-[#b3261e] px-3 py-1 text-[0.75rem] font-semibold tracking-[0.04em] text-white shadow-sm">
+              {off ? `${off}% off` : "Sale"}
+            </span>
+          )}
         </span>
         {product.singleVariantId && (
           <button
@@ -71,11 +76,14 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
           <Link href={`/products/${product.handle}`}>{product.title}</Link>
         </h3>
         <p className="shrink-0 pt-0.5 text-[0.95rem] tabular-nums">
-          {sale && <s className="mr-2 text-walnut/70">{formatMoney(product.compareAtPriceRange.minVariantPrice)}</s>}
-          <span className={sale ? "text-caramel-deep" : ""}>
-            {from && <span className="text-walnut">From </span>}
-            {formatMoney(minVariantPrice)}
-          </span>
+          {from && <span className="text-walnut">From </span>}
+          <span className={sale ? "font-semibold text-sale" : ""}>{formatMoney(minVariantPrice)}</span>
+          {sale && (
+            <s className="ml-2 text-walnut/70">
+              <span className="sr-only">was </span>
+              {formatMoney(product.compareAtPriceRange.minVariantPrice)}
+            </s>
+          )}
         </p>
       </div>
       {product.singleVariantId && (

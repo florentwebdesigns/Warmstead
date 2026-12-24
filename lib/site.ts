@@ -151,6 +151,7 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
   "cozy-wear": { photo: photos.restingWindow, line: "Soft layers and warm footwear for slow mornings and cold evenings." },
   plushies: { photo: photos.teddyWindow, line: "Soft company for little ones, and for the rest of us." },
   "seasonal-collections": { photo: photos.mugByTree, line: "What we reach for as the seasons turn." },
+  "holiday-sale": { photo: photos.holidayCandles, line: "20% off a hand-picked edit. Prices are already marked down, through December 31." },
   "new-arrivals": { photo: photos.packagePineCones, line: "The newest little things to come home." },
   "best-sellers": { photo: photos.slowMorning, line: "The pieces our customers come back for." },
   all: { photo: photos.lampGlow, line: "Everything we carry, in one place." },
@@ -165,6 +166,7 @@ export const fallbackArt = { photo: photos.lampGlow, line: "" };
  * Best sellers stays off until real sales fill it.
  */
 export const stripCollectionHandles = [
+  "holiday-sale",
   "new-arrivals",
   "cozy-wear",
   "blankets-throws",
@@ -211,18 +213,21 @@ export const site = {
       : "http://localhost:3000"),
   announcement: "Thoughtful gifts for every cozy moment.",
   // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
-  promo: { label: "20% off holiday sale", href: "/collections/all" },
+  promo: { label: "20% off holiday sale", href: "/collections/holiday-sale" },
   /**
-   * The live automatic discount ("Holiday sale: 20% off" in Shopify). The
-   * homepage countdown disappears by itself once endsAt passes; update both
-   * here and in Shopify when the next offer starts.
+   * The holiday sale: products tagged "holiday-sale" in Shopify carry a
+   * compare-at price (the original) and a sale price 20% lower, and the
+   * "Holiday Sale" collection gathers them by that tag. The homepage
+   * countdown disappears by itself once endsAt passes; restore the prices
+   * and remove the tag in Shopify at the same time.
    */
   sale: {
     percent: 20,
     endsAt: "2027-01-01T04:59:59Z",
     endsLabel: "Ends December 31 at 11:59 PM ET",
+    href: "/collections/holiday-sale",
   },
-  /** Price points for "Shop by budget" on the homepage (US dollars, before discounts). */
+  /** Price points for "Shop by budget" on the homepage (US dollars, current selling prices). */
   budgets: [40, 60],
   // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "florentwebdesigns@gmail.com",
