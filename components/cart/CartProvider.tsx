@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useTransition } from "react";
 import { addToCart, readCart, removeLine, setLineQuantity, type CartResult } from "@/lib/actions/cart";
+import { track } from "@/lib/analytics";
 import type { Cart } from "@/lib/shopify/types";
 
 type CartContextValue = {
@@ -40,13 +41,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const run = useCallback(async (id: string, action: () => Promise<CartResult>) => {
     setBusyId(id);
     setError(null);
-    return new Promise<boolean>((resolve) => {
+    return new Promise<CartResult>((resolve) => {
       startTransition(async () => {
         const result = await action();
         if (result.ok) setCart(result.cart);
         else setError(result.error);
         setBusyId(null);
-        resolve(result.ok);
+        resolve(result);
       });
     });
   }, []);
@@ -61,9 +62,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       busyId,
       error,
       add: async (variantId, quantity = 1) => {
-        const ok = await run(variantId, () => addToCart(variantId, quantity));
+        const result = await run(variantId, () => addToCart(variantId, quantity));
         setOpen(true);
-        return ok;
+        if (result.ok) {
+          const line = result.cart.lines.find((l) => l.merchandise.id === variantId);
+          if (line) {
+            const price = Number(line.cost.amountPerQuantity.amount);
+            track("add_to_cart", {
+              currency: line.cost.amountPerQuantity.currencyCode,
+              value: price * quantity,
+              items: [{ item_id: variantId, item_name: line.merchandise.product.title, price, quantity }],
+            });
+          }
+        }
+        return result.ok;
       },
       setQuantity: async (lineId, quantity) => {
         await run(lineId, () => setLineQuantity(lineId, quantity));
