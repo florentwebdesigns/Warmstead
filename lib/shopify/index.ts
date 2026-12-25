@@ -86,8 +86,10 @@ async function safe<T>(fn: () => Promise<T>, fallback: T, label: string): Promis
 
 type Nodes<T> = { nodes: T[] };
 
-type RawCard = Omit<ProductCard, "secondaryImage" | "singleVariantId"> & {
+type RawCard = Omit<ProductCard, "secondaryImage" | "singleVariantId" | "rating"> & {
   cardImages: Nodes<Image>;
+  ratingField?: { value: string } | null;
+  ratingCountField?: { value: string } | null;
   cardVariants: Nodes<{ id: string; availableForSale: boolean }>;
 };
 
@@ -97,14 +99,29 @@ type RawProduct = RawCard &
     variants: Nodes<Product["variants"][number]>;
   };
 
+/** Reads the standard reviews.rating (JSON) and reviews.rating_count metafields. */
+function toRating(rating?: { value: string } | null, count?: { value: string } | null): ProductCard["rating"] {
+  if (!rating?.value || !count?.value) return null;
+  try {
+    const parsed = JSON.parse(rating.value) as { value?: string; scale_max?: string };
+    const value = Number(parsed.value);
+    const max = Number(parsed.scale_max ?? 5) || 5;
+    const n = Number(count.value);
+    return Number.isFinite(value) && n > 0 ? { value, max, count: n } : null;
+  } catch {
+    return null;
+  }
+}
+
 function toCard(raw: RawCard): ProductCard {
-  const { cardImages, cardVariants, ...rest } = raw;
+  const { cardImages, cardVariants, ratingField, ratingCountField, ...rest } = raw;
   const secondary = cardImages.nodes.find((img) => img.url !== raw.featuredImage?.url) ?? null;
   const only = cardVariants.nodes.length === 1 ? cardVariants.nodes[0] : null;
   return {
     ...rest,
     secondaryImage: secondary,
     singleVariantId: only && only.availableForSale ? only.id : null,
+    rating: toRating(ratingField, ratingCountField),
   };
 }
 

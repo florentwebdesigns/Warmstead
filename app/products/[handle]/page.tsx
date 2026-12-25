@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductForm } from "@/components/product/ProductForm";
+import { Stars } from "@/components/product/Stars";
 import { ProductCard } from "@/components/product/ProductCard";
 import { descriptionSummary, parseDescription } from "@/lib/description";
 import { getProduct, getProductRecommendations, getRedirect } from "@/lib/shopify";
@@ -56,6 +57,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
     description: product.description,
     image: product.images.map((i) => i.url),
     brand: product.vendor ? { "@type": "Brand", name: product.vendor } : undefined,
+    aggregateRating: product.rating
+      ? { "@type": "AggregateRating", ratingValue: product.rating.value, bestRating: product.rating.max, reviewCount: product.rating.count }
+      : undefined,
     // A link to one color and size must state that exact price, or Google flags a price mismatch.
     offers: linked
       ? {
@@ -107,6 +111,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
               {product.productType && <p className="marker mb-4 text-walnut">{product.productType}</p>}
               <h1 className="display text-[clamp(2.4rem,1.8rem+2.4vw,3.9rem)]">{product.title}</h1>
+              <Stars rating={product.rating} size="md" className="mt-3" />
               {description.intro && (
                 <div className="prose-warm mt-5 text-[1.0125rem] text-walnut" dangerouslySetInnerHTML={{ __html: description.intro }} />
               )}

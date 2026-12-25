@@ -33,6 +33,8 @@ export const productCardFragment = /* GraphQL */ `
       maxVariantPrice { amount currencyCode }
     }
     cardVariants: variants(first: 2) { nodes { id availableForSale } }
+    ratingField: metafield(namespace: "reviews", key: "rating") { value }
+    ratingCountField: metafield(namespace: "reviews", key: "rating_count") { value }
   }
   ${image}
 `;

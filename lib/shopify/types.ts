@@ -26,6 +26,9 @@ export type ProductOption = {
   optionValues: { name: string }[];
 };
 
+/** Average review score from the reviews app, e.g. 4.6 out of 5 from 12 reviews. */
+export type Rating = { value: number; max: number; count: number };
+
 export type ProductCard = {
   id: string;
   handle: string;
@@ -37,6 +40,7 @@ export type ProductCard = {
   compareAtPriceRange: { minVariantPrice: Money; maxVariantPrice: Money };
   /** Only set when the product has exactly one variant, so it can be added straight from a card. */
   singleVariantId: string | null;
+  rating: Rating | null;
 };
 
 export type Product = ProductCard & {
