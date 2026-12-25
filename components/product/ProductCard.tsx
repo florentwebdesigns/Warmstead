@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { formatMoney, isOnSale, percentOff } from "@/lib/format";
+import { Stars } from "./Stars";
 import type { ProductCard as Card } from "@/lib/shopify/types";
 
 export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw", priority = false }: { product: Card; sizes?: string; priority?: boolean }) {
@@ -86,6 +87,7 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
           )}
         </p>
       </div>
+      <Stars rating={product.rating} className="mt-1.5" />
       {product.singleVariantId && (
         <button
           type="button"
