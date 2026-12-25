@@ -56,7 +56,7 @@ export function SaleBudget({ tiers }: { tiers: BudgetTier[] }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-[0.8125rem] text-oat">Flat $8 shipping anywhere in the US. Returns within 30 days.</p>
+            <p className="mt-5 text-[0.8125rem] text-oat">Free US shipping over $50. Returns within 30 days.</p>
           </Reveal>
         )}
       </div>

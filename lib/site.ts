@@ -211,7 +211,7 @@ export const site = {
     (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"),
-  announcement: "Thoughtful gifts for every cozy moment.",
+  announcement: "Free US shipping on orders over $50",
   // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
   promo: { label: "20% off holiday sale", href: "/collections/holiday-sale" },
   /**
@@ -227,6 +227,8 @@ export const site = {
     endsLabel: "Ends December 31 at 11:59 PM ET",
     href: "/collections/holiday-sale",
   },
+  /** Orders at or over this subtotal ship free in the US (automatic discount "Free US shipping over $50" in Shopify). */
+  freeShippingOver: 50,
   /** Price points for "Shop by budget" on the homepage (US dollars, current selling prices). */
   budgets: [40, 60],
   // Customer support address shown on the contact page. NEXT_PUBLIC_SUPPORT_EMAIL overrides it.

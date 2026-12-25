@@ -6,6 +6,7 @@ import { Header, type NavCollection } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { GoogleTag } from "@/components/GoogleTag";
 import { getCollections } from "@/lib/shopify";
 import { collectionArt, fallbackArt, shopperCollections, site } from "@/lib/site";
 
@@ -70,6 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <CartDrawer />
         </CartProvider>
+        <GoogleTag />
       </body>
     </html>
   );

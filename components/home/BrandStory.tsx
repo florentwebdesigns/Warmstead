@@ -10,7 +10,7 @@ import { photos } from "@/lib/site";
  */
 const promises = [
   { title: "30-day returns", body: "Not quite right? Return it within 30 days of delivery." },
-  { title: "Flat $8 US shipping", body: "One simple rate, with tracking on every order." },
+  { title: "Free US shipping over $50", body: "A flat $8 below that, with tracking on every order." },
   { title: "Secure checkout", body: "Pay safely through Shopify with the methods you trust." },
 ];
 

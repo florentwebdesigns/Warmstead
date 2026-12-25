@@ -6,7 +6,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useCart } from "./CartProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/Icons";
+import { track } from "@/lib/analytics";
 import { formatMoney } from "@/lib/format";
+import { site } from "@/lib/site";
 
 export function CartDrawer() {
   const { cart, isOpen, close, setQuantity, remove, busyId, error } = useCart();
@@ -160,8 +162,23 @@ export function CartDrawer() {
                     <span>Subtotal</span>
                     <span className="title text-2xl tabular-nums">{formatMoney(cart!.cost.subtotalAmount)}</span>
                   </div>
-                  <p className="mt-1 text-sm text-walnut">Shipping and taxes are calculated at checkout.</p>
-                  <a href={cart!.checkoutUrl} className="btn btn-solid mt-5 w-full">
+                  <FreeShippingProgress subtotal={Number(cart!.cost.subtotalAmount.amount)} currency={cart!.cost.subtotalAmount.currencyCode} />
+                  <a
+                    href={cart!.checkoutUrl}
+                    className="btn btn-solid mt-5 w-full"
+                    onClick={() =>
+                      track("begin_checkout", {
+                        currency: cart!.cost.subtotalAmount.currencyCode,
+                        value: Number(cart!.cost.subtotalAmount.amount),
+                        items: cart!.lines.map((l) => ({
+                          item_id: l.merchandise.id,
+                          item_name: l.merchandise.product.title,
+                          price: Number(l.cost.amountPerQuantity.amount),
+                          quantity: l.quantity,
+                        })),
+                      })
+                    }
+                  >
                     Check out securely
                   </a>
                   <button type="button" onClick={close} className="link-quiet mx-auto mt-4 block text-sm">
@@ -179,5 +196,28 @@ export function CartDrawer() {
         </div>
       )}
     </AnimatePresence>
+  );
+}
+
+/** How far the bag is from free US shipping, with a thin progress bar. */
+function FreeShippingProgress({ subtotal, currency }: { subtotal: number; currency: string }) {
+  const goal = site.freeShippingOver;
+  const left = Math.max(0, goal - subtotal);
+  const pct = Math.min(100, (subtotal / goal) * 100);
+  return (
+    <div className="mt-3">
+      <p className="text-sm text-walnut" aria-live="polite">
+        {left > 0 ? (
+          <>
+            Add <span className="font-medium text-espresso">{formatMoney({ amount: left.toFixed(2), currencyCode: currency })}</span> more for free US shipping. Taxes are calculated at checkout.
+          </>
+        ) : (
+          <>Your order ships free in the US. Taxes are calculated at checkout.</>
+        )}
+      </p>
+      <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-espresso/10" aria-hidden="true">
+        <div className="h-full rounded-full bg-caramel transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }
