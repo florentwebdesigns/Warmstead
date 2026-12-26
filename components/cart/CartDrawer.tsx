@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { useCart } from "./CartProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/Icons";
 import { track } from "@/lib/analytics";
+import { withAdClick } from "@/lib/ad-click";
 import { formatMoney } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -164,7 +165,7 @@ export function CartDrawer() {
                   </div>
                   <FreeShippingProgress subtotal={Number(cart!.cost.subtotalAmount.amount)} currency={cart!.cost.subtotalAmount.currencyCode} />
                   <a
-                    href={cart!.checkoutUrl}
+                    href={withAdClick(cart!.checkoutUrl)}
                     className="btn btn-solid mt-5 w-full"
                     onClick={() =>
                       track("begin_checkout", {
