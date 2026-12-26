@@ -4,6 +4,7 @@ import "./globals.css";
 import { Announcement } from "@/components/layout/Announcement";
 import { Header, type NavCollection } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { AdClickCapture } from "@/components/AdClickCapture";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { GoogleTag } from "@/components/GoogleTag";
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-ivory focus:px-4 focus:py-2">
           Skip to content
         </a>
+        <AdClickCapture />
         <CartProvider>
           <Announcement />
           <Header collections={nav} strip={strip} />
