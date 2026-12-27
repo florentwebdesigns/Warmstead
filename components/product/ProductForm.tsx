@@ -3,11 +3,13 @@
 import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { MinusIcon, PlusIcon } from "@/components/Icons";
+import { useVariantPhoto } from "@/components/product/VariantPhoto";
 import { formatMoney, percentOff } from "@/lib/format";
 import type { Product } from "@/lib/shopify/types";
 
 export function ProductForm({ product, initialVariantId }: { product: Product; initialVariantId?: string }) {
   const { add, busyId, error } = useCart();
+  const { showPhoto } = useVariantPhoto();
   const realOptions = product.options.filter((o) => !(o.optionValues.length === 1 && o.optionValues[0].name === "Default Title"));
 
   const initial =
@@ -30,6 +32,18 @@ export function ProductForm({ product, initialVariantId }: { product: Product; i
     product.variants.some(
       (v) => v.availableForSale && v.selectedOptions.every((o) => (o.name === name ? o.value === value : selected[o.name] === o.value)),
     );
+
+  const choose = (name: string, value: string) => {
+    const next = { ...selected, [name]: value };
+    setSelected(next);
+    // Show the photo of what was picked, even if that exact color and size is not sold.
+    const match =
+      product.variants.find((v) => v.selectedOptions.every((o) => next[o.name] === o.value)) ??
+      product.variants.find((v) => v.selectedOptions.some((o) => o.name === name && o.value === value));
+    // A size with the same photo as before should leave the gallery where the shopper put it.
+    const sharedPhoto = name !== "Color" && match?.image?.url === variant?.image?.url;
+    if (match?.image && !sharedPhoto) showPhoto(match.image.url);
+  };
 
   const price = variant?.price ?? product.priceRange.minVariantPrice;
   const compare = variant?.compareAtPrice;
@@ -69,7 +83,7 @@ export function ProductForm({ product, initialVariantId }: { product: Product; i
                   key={value}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setSelected((s) => ({ ...s, [option.name]: value }))}
+                  onClick={() => choose(option.name, value)}
                   className={`min-h-11 min-w-11 border px-4 text-sm transition-colors ${
                     on ? "border-espresso bg-espresso text-ivory" : "border-espresso/25 hover:border-espresso"
                   } ${ok ? "" : "text-espresso/40 line-through decoration-1"}`}
