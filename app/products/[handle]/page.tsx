@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductForm } from "@/components/product/ProductForm";
+import { VariantPhotoProvider } from "@/components/product/VariantPhoto";
 import { Stars } from "@/components/product/Stars";
 import { ProductCard } from "@/components/product/ProductCard";
 import { descriptionSummary, parseDescription } from "@/lib/description";
@@ -103,44 +104,46 @@ export default async function ProductPage({ params, searchParams }: Props) {
           </ol>
         </nav>
 
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="min-w-0 lg:col-span-7">
-            <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={product.title} />
-          </div>
-          <div className="min-w-0 lg:col-span-5">
-            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-              {product.productType && <p className="marker mb-4 text-walnut">{product.productType}</p>}
-              <h1 className="display text-[clamp(2.4rem,1.8rem+2.4vw,3.9rem)]">{product.title}</h1>
-              <Stars rating={product.rating} size="md" className="mt-3" />
-              {description.intro && (
-                <div className="prose-warm mt-5 text-[1.0125rem] text-walnut" dangerouslySetInnerHTML={{ __html: description.intro }} />
-              )}
-              <div className="mt-6">
-                <ProductForm key={linked?.id} product={product} initialVariantId={linked?.id} />
-              </div>
-              <div className="mt-10 border-t border-espresso/15">
-                {description.sections.map((section, i) => (
-                  <InfoSection key={`${section.title}-${i}`} title={section.title} open={i === 0}>
-                    <div className="prose-warm text-[0.975rem]" dangerouslySetInnerHTML={{ __html: section.html }} />
+        <VariantPhotoProvider key={linked?.id}>
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="min-w-0 lg:col-span-7">
+              <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={product.title} />
+            </div>
+            <div className="min-w-0 lg:col-span-5">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                {product.productType && <p className="marker mb-4 text-walnut">{product.productType}</p>}
+                <h1 className="display text-[clamp(2.4rem,1.8rem+2.4vw,3.9rem)]">{product.title}</h1>
+                <Stars rating={product.rating} size="md" className="mt-3" />
+                {description.intro && (
+                  <div className="prose-warm mt-5 text-[1.0125rem] text-walnut" dangerouslySetInnerHTML={{ __html: description.intro }} />
+                )}
+                <div className="mt-6">
+                  <ProductForm key={linked?.id} product={product} initialVariantId={linked?.id} />
+                </div>
+                <div className="mt-10 border-t border-espresso/15">
+                  {description.sections.map((section, i) => (
+                    <InfoSection key={`${section.title}-${i}`} title={section.title} open={i === 0}>
+                      <div className="prose-warm text-[0.975rem]" dangerouslySetInnerHTML={{ __html: section.html }} />
+                    </InfoSection>
+                  ))}
+                  <InfoSection title="Shipping and returns">
+                    <p className="text-[0.975rem] text-walnut">
+                      Free US shipping on orders over $50, otherwise a flat $8. Estimated delivery is 8 to 18 business days. Unused items can be returned within 30 days of delivery. Read our{" "}
+                      <Link href="/policies/shipping-policy" className="underline underline-offset-4">
+                        shipping policy
+                      </Link>{" "}
+                      and{" "}
+                      <Link href="/policies/refund-policy" className="underline underline-offset-4">
+                        returns policy
+                      </Link>{" "}
+                      for the details.
+                    </p>
                   </InfoSection>
-                ))}
-                <InfoSection title="Shipping and returns">
-                  <p className="text-[0.975rem] text-walnut">
-                    Free US shipping on orders over $50, otherwise a flat $8. Estimated delivery is 8 to 18 business days. Unused items can be returned within 30 days of delivery. Read our{" "}
-                    <Link href="/policies/shipping-policy" className="underline underline-offset-4">
-                      shipping policy
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/policies/refund-policy" className="underline underline-offset-4">
-                      returns policy
-                    </Link>{" "}
-                    for the details.
-                  </p>
-                </InfoSection>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </VariantPhotoProvider>
       </div>
 
       {recommendations.length > 0 && (

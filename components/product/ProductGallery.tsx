@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useVariantPhoto } from "@/components/product/VariantPhoto";
 import type { Image as Img } from "@/lib/shopify/types";
 
 /**
@@ -15,11 +16,30 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
   const track = useRef<HTMLDivElement>(null);
   const thumbs = useRef<HTMLUListElement>(null);
 
-  // Keep the active thumbnail in view as the main photo changes.
+  const { pick } = useVariantPhoto();
+
+  // Keep the active thumbnail in view as the main photo changes. Only the row
+  // itself moves, so picking a color further down a phone screen never jumps the page.
   useEffect(() => {
-    const el = thumbs.current?.children[active] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    const row = thumbs.current;
+    const el = row?.children[active] as HTMLElement | undefined;
+    if (!row || !el) return;
+    const box = row.getBoundingClientRect();
+    const thumb = el.getBoundingClientRect();
+    if (thumb.left < box.left) row.scrollBy({ left: thumb.left - box.left, behavior: "smooth" });
+    else if (thumb.right > box.right) row.scrollBy({ left: thumb.right - box.right, behavior: "smooth" });
   }, [active]);
+
+  // Jump straight to the photo of the color picked in the purchase form. Each pick
+  // is handled once, so fresh page data never pulls the gallery back later.
+  const handled = useRef(0);
+  useEffect(() => {
+    if (!pick || pick.count === handled.current) return;
+    handled.current = pick.count;
+    const el = track.current;
+    const i = images.findIndex((img) => img.url === pick.url);
+    if (el && i !== -1) el.scrollTo({ left: i * el.clientWidth, behavior: "instant" });
+  }, [pick, images]);
 
   if (images.length === 0) {
     return <div className="grid aspect-[4/5] place-items-center bg-oat text-walnut">Photos coming soon</div>;
