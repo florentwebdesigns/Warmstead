@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
-import { formatMoney, isOnSale, percentOff } from "@/lib/format";
+import { formatMoney, isOnSale, percentOff, splitTitle } from "@/lib/format";
 import { Stars } from "./Stars";
 import type { ProductCard as Card } from "@/lib/shopify/types";
 
@@ -16,16 +16,17 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
   const { minVariantPrice, maxVariantPrice } = product.priceRange;
   const from = minVariantPrice.amount !== maxVariantPrice.amount;
   const busy = product.singleVariantId !== null && busyId === product.singleVariantId;
+  const { name } = splitTitle(product.title);
 
   return (
     <article className="group relative flex flex-col">
       <div className="relative aspect-[4/5] overflow-hidden bg-oat">
-        <Link href={`/products/${product.handle}`} className="absolute inset-0 block" aria-label={product.title}>
+        <Link href={`/products/${product.handle}`} className="absolute inset-0 block" aria-label={name}>
           {product.featuredImage ? (
             <>
               <Image
                 src={product.featuredImage.url}
-                alt={product.featuredImage.altText ?? product.title}
+                alt={product.featuredImage.altText ?? name}
                 fill
                 sizes={sizes}
                 priority={priority}
@@ -65,7 +66,7 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
             }}
             disabled={busy}
             className="absolute inset-x-3 bottom-3 hidden translate-y-2 bg-ivory/95 py-3 text-[0.75rem] text-[#302016] font-medium tracking-[0.14em] uppercase opacity-0 backdrop-blur transition-all duration-500 ease-[var(--ease-hearth)] group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-[#302016] hover:text-[#f8f4ed] md:block"
-            aria-label={`Add ${product.title} to bag`}
+            aria-label={`Add ${name} to bag`}
           >
             {busy ? "Adding…" : added ? "Added to bag" : "Quick add"}
           </button>
@@ -73,8 +74,10 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, 50vw",
       </div>
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <h3 className="title min-w-0 text-[1.2rem] leading-snug">
-          <Link href={`/products/${product.handle}`}>{product.title}</Link>
+        <h3 className="title min-w-0 text-[1.2rem] leading-snug line-clamp-3">
+          <Link href={`/products/${product.handle}`} title={product.title}>
+            {name}
+          </Link>
         </h3>
         <p className="shrink-0 pt-0.5 text-[0.95rem] tabular-nums">
           {from && <span className="text-walnut">From </span>}

@@ -21,3 +21,15 @@ export function formatMoney({ amount, currencyCode }: Money) {
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
   }).format(value);
 }
+
+/**
+ * Product titles are written "Name – details": the search keywords and the
+ * product name come first, then the specifics after an en dash with spaces.
+ * The name is what we show big; the details read as a quieter second line.
+ * A title without the dash comes back whole as the name.
+ */
+export function splitTitle(title: string): { name: string; details: string } {
+  const i = title.indexOf(" \u2013 ");
+  if (i <= 0) return { name: title.trim(), details: "" };
+  return { name: title.slice(0, i).trim(), details: title.slice(i + 3).trim() };
+}
