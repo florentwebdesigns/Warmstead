@@ -7,6 +7,7 @@ import { VariantPhotoProvider } from "@/components/product/VariantPhoto";
 import { Stars } from "@/components/product/Stars";
 import { ProductCard } from "@/components/product/ProductCard";
 import { descriptionSummary, parseDescription } from "@/lib/description";
+import { splitTitle } from "@/lib/format";
 import { getProduct, getProductRecommendations, getRedirect } from "@/lib/shopify";
 import { site } from "@/lib/site";
 import type { Product } from "@/lib/shopify/types";
@@ -48,6 +49,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   }
   const recommendations = await getProductRecommendations(product.id);
   const description = parseDescription(product.descriptionHtml);
+  const titleParts = splitTitle(product.title);
   const linked = findLinkedVariant(product, variantId);
   const productUrl = `${site.url}/products/${product.handle}`;
 
@@ -99,7 +101,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="text-espresso">
-              {product.title}
+              {titleParts.name}
             </li>
           </ol>
         </nav>
@@ -107,12 +109,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
         <VariantPhotoProvider key={linked?.id}>
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="min-w-0 lg:col-span-7">
-              <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={product.title} />
+              <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={titleParts.name} />
             </div>
             <div className="min-w-0 lg:col-span-5">
               <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
                 {product.productType && <p className="marker mb-4 text-walnut">{product.productType}</p>}
-                <h1 className="display text-[clamp(2.4rem,1.8rem+2.4vw,3.9rem)]">{product.title}</h1>
+                <h1>
+                  <span className="display block text-[clamp(2.1rem,1.6rem+1.6vw,2.95rem)]">{titleParts.name}</span>
+                  {titleParts.details && (
+                    <span className="mt-3 block text-[1.0125rem] leading-snug text-walnut">{titleParts.details}</span>
+                  )}
+                </h1>
                 <Stars rating={product.rating} size="md" className="mt-3" />
                 {description.intro && (
                   <div className="prose-warm mt-5 text-[1.0125rem] text-walnut" dangerouslySetInnerHTML={{ __html: description.intro }} />

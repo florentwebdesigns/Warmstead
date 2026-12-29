@@ -8,7 +8,7 @@ import { useCart } from "./CartProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/Icons";
 import { track } from "@/lib/analytics";
 import { withAdClick } from "@/lib/ad-click";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, splitTitle } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export function CartDrawer() {
@@ -112,7 +112,7 @@ export function CartDrawer() {
                         <div className="flex min-w-0 flex-1 flex-col">
                           <div className="flex items-start justify-between gap-4">
                             <Link href={`/products/${m.product.handle}`} onClick={close} className="title text-lg leading-snug">
-                              {m.product.title}
+                              {splitTitle(m.product.title).name}
                             </Link>
                             <p className="shrink-0 tabular-nums">{formatMoney(line.cost.totalAmount)}</p>
                           </div>
