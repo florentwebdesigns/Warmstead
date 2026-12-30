@@ -20,6 +20,7 @@ import type {
   Policy,
   Product,
   ProductCard,
+  ProductVideo,
   ShopInfo,
 } from "./types";
 
@@ -96,6 +97,12 @@ type RawCard = Omit<ProductCard, "secondaryImage" | "singleVariantId" | "rating"
 type RawProduct = RawCard &
   Omit<Product, keyof ProductCard | "images" | "variants"> & {
     gallery: Nodes<Image>;
+    videoMedia?: Nodes<{
+      mediaContentType: string;
+      alt: string | null;
+      sources?: ProductVideo["sources"];
+      previewImage?: Image | null;
+    }>;
     variants: Nodes<Product["variants"][number]>;
   };
 
@@ -131,6 +138,9 @@ function toProduct(raw: RawProduct): Product {
     ...raw,
     ...card,
     images: raw.gallery.nodes,
+    videos: (raw.videoMedia?.nodes ?? [])
+      .filter((m) => m.mediaContentType === "VIDEO" && m.sources?.length)
+      .map((m) => ({ alt: m.alt, sources: m.sources!, poster: m.previewImage ?? null })),
     variants: raw.variants.nodes.map((v) => ({ ...v, quantityAvailable: v.quantityAvailable ?? null })),
   };
 }

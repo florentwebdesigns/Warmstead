@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useVariantPhoto } from "@/components/product/VariantPhoto";
-import type { Image as Img } from "@/lib/shopify/types";
+import type { Image as Img, ProductVideo } from "@/lib/shopify/types";
+
+type Slide = { kind: "image"; img: Img } | { kind: "video"; video: ProductVideo };
 
 /**
  * One large photo with a single row of thumbnails underneath. Photos are shown
@@ -11,7 +13,14 @@ import type { Image as Img } from "@/lib/shopify/types";
  * styled lifestyle photos sit together calmly. The frame takes the shape of the
  * first photo, kept between portrait 4:5 and square.
  */
-export function ProductGallery({ images, title }: { images: Img[]; title: string }) {
+export function ProductGallery({ images, videos = [], title }: { images: Img[]; videos?: ProductVideo[]; title: string }) {
+  // Videos sit right after the lead photo, so the first thing shoppers see is still the product.
+  const slides = useMemo<Slide[]>(() => {
+    const list: Slide[] = images.map((img) => ({ kind: "image", img }));
+    list.splice(Math.min(1, list.length), 0, ...videos.map((video): Slide => ({ kind: "video", video })));
+    return list;
+  }, [images, videos]);
+
   const [active, setActive] = useState(0);
   const track = useRef<HTMLDivElement>(null);
   const thumbs = useRef<HTMLUListElement>(null);
@@ -37,20 +46,21 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
     if (!pick || pick.count === handled.current) return;
     handled.current = pick.count;
     const el = track.current;
-    const i = images.findIndex((img) => img.url === pick.url);
+    const i = slides.findIndex((s) => s.kind === "image" && s.img.url === pick.url);
     if (el && i !== -1) el.scrollTo({ left: i * el.clientWidth, behavior: "instant" });
-  }, [pick, images]);
+  }, [pick, slides]);
 
-  if (images.length === 0) {
+  if (slides.length === 0) {
     return <div className="grid aspect-[4/5] place-items-center bg-oat text-walnut">Photos coming soon</div>;
   }
 
-  const first = images[0];
+  const firstSlide = slides[0];
+  const first = firstSlide.kind === "image" ? firstSlide.img : (firstSlide.video.poster ?? { width: 16, height: 9 });
   const ratio = first.width && first.height ? Math.min(1, Math.max(0.8, first.width / first.height)) : 1;
-  const many = images.length > 1;
+  const many = slides.length > 1;
 
   const go = (i: number) => {
-    const next = (i + images.length) % images.length;
+    const next = (i + slides.length) % slides.length;
     setActive(next);
     const el = track.current?.children[next] as HTMLElement | undefined;
     el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
@@ -68,16 +78,20 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
             if (i !== active) setActive(i);
           }}
         >
-          {images.map((img, i) => (
-            <div key={img.url} className="relative w-full shrink-0 snap-start overflow-hidden bg-paper" style={{ aspectRatio: ratio }}>
-              <Image
-                src={img.url}
-                alt={img.altText ?? `${title}, photo ${i + 1}`}
-                fill
-                priority={i === 0}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className="object-contain"
-              />
+          {slides.map((slide, i) => (
+            <div key={slideKey(slide, i)} className="relative w-full shrink-0 snap-start overflow-hidden bg-paper" style={{ aspectRatio: ratio }}>
+              {slide.kind === "image" ? (
+                <Image
+                  src={slide.img.url}
+                  alt={slide.img.altText ?? `${title}, photo ${i + 1}`}
+                  fill
+                  priority={i === 0}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  className="object-contain"
+                />
+              ) : (
+                <GalleryVideo video={slide.video} active={i === active} label={slide.video.alt ?? `${title}, video`} />
+              )}
             </div>
           ))}
         </div>
@@ -101,7 +115,7 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
               <Chevron />
             </button>
             <p className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-ivory/90 px-2.5 py-1 text-xs text-espresso tabular-nums">
-              {active + 1} / {images.length}
+              {active + 1} / {slides.length}
             </p>
           </>
         )}
@@ -109,22 +123,86 @@ export function ProductGallery({ images, title }: { images: Img[]; title: string
 
       {many && (
         <ul ref={thumbs} className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Product photos">
-          {images.map((img, i) => (
-            <li key={img.url} className="shrink-0">
+          {slides.map((slide, i) => (
+            <li key={slideKey(slide, i)} className="shrink-0">
               <button
                 type="button"
                 onClick={() => go(i)}
-                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                aria-label={slide.kind === "video" ? `Play video, item ${i + 1} of ${slides.length}` : `Show photo ${i + 1} of ${slides.length}`}
                 aria-current={i === active}
                 className={`relative block size-16 overflow-hidden bg-paper transition-opacity lg:size-[4.5rem] ${i === active ? "opacity-100 ring-1 ring-espresso" : "opacity-55 hover:opacity-100"}`}
               >
-                <Image src={img.url} alt="" fill sizes="72px" className="object-contain" />
+                {slide.kind === "image" ? (
+                  <Image src={slide.img.url} alt="" fill sizes="72px" className="object-contain" />
+                ) : (
+                  <>
+                    {slide.video.poster && <Image src={slide.video.poster.url} alt="" fill sizes="72px" className="object-cover" />}
+                    <span className="absolute inset-0 grid place-items-center bg-espresso/25 text-ivory">
+                      <PlayIcon />
+                    </span>
+                  </>
+                )}
               </button>
             </li>
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+function slideKey(slide: Slide, i: number) {
+  return slide.kind === "image" ? slide.img.url : `video-${i}-${slide.video.sources[0]?.url}`;
+}
+
+/**
+ * A product video: muted, looping and inline, playing only while its slide is
+ * showing. Shoppers who prefer reduced motion get the poster and controls instead.
+ */
+function GalleryVideo({ video, active, label }: { video: ProductVideo; active: boolean; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [still, setStill] = useState(false);
+
+  useEffect(() => {
+    setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (active && !still) el.play().catch(() => {});
+    else el.pause();
+  }, [active, still]);
+
+  // MP4 first (plays everywhere), then the other formats Shopify generates.
+  const sources = [...video.sources]
+    .filter((s) => s.mimeType === "video/mp4")
+    .sort((a, b) => Math.abs(a.height - 720) - Math.abs(b.height - 720));
+
+  return (
+    <video
+      ref={ref}
+      aria-label={label}
+      poster={video.poster?.url}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      controls={still}
+      className="absolute inset-0 size-full object-contain"
+    >
+      {(sources.length ? sources : video.sources).map((s) => (
+        <source key={s.url} src={s.url} type={s.mimeType} />
+      ))}
+    </video>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5">
+      <path d="M8 5.5v13l11-6.5z" />
+    </svg>
   );
 }
 

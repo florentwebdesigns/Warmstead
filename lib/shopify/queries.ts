@@ -50,6 +50,16 @@ const productFragment = /* GraphQL */ `
     seo { title description }
     options(first: 3) { id name optionValues { name } }
     gallery: images(first: 20) { nodes { ...ImageFields } }
+    videoMedia: media(first: 10) {
+      nodes {
+        mediaContentType
+        alt
+        ... on Video {
+          sources { url mimeType width height }
+          previewImage { ...ImageFields }
+        }
+      }
+    }
     variants(first: 100) {
       nodes {
         id

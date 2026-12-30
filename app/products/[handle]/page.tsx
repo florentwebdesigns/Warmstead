@@ -109,7 +109,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         <VariantPhotoProvider key={linked?.id}>
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="min-w-0 lg:col-span-7">
-              <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} title={titleParts.name} />
+              <ProductGallery key={linked?.id} images={linkedImageFirst(product.images, linked?.image)} videos={product.videos} title={titleParts.name} />
             </div>
             <div className="min-w-0 lg:col-span-5">
               <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
