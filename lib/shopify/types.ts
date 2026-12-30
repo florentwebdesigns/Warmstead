@@ -7,6 +7,13 @@ export type Image = {
   height: number | null;
 };
 
+/** A product video uploaded in Shopify (Media), with its playable files and poster frame. */
+export type ProductVideo = {
+  alt: string | null;
+  sources: { url: string; mimeType: string; width: number; height: number }[];
+  poster: Image | null;
+};
+
 export type SelectedOption = { name: string; value: string };
 
 export type ProductVariant = {
@@ -52,6 +59,7 @@ export type Product = ProductCard & {
   options: ProductOption[];
   variants: ProductVariant[];
   images: Image[];
+  videos: ProductVideo[];
   seo: { title: string | null; description: string | null };
 };
 
