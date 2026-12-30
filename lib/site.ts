@@ -9,6 +9,13 @@ const cdn = "https://cdn.shopify.com/s/files/1/0807/9563/1806/files";
 export type Photo = { src: string; alt: string; width: number; height: number; position?: string };
 
 export const photos = {
+  valentineRose: {
+    src: "/media/valentines.jpg",
+    alt: "A single red rose and scattered petals on a walnut table by candlelight",
+    width: 1600,
+    height: 900,
+    position: "55% 50%",
+  },
   hero: {
     src: `${cdn}/photo-1779144639725-4963f5071a61.jpg?v=1797583005`,
     alt: "A caramel leather sofa, cream linen armchairs and a walnut coffee table in warm window light",
@@ -148,6 +155,7 @@ export const collectionArt: Record<string, { photo: Photo; line: string }> = {
   "cozy-lighting": { photo: photos.bedsideLamp, line: "Lamps and soft glow for the hours after the sun goes down." },
   "home-decor": { photo: photos.branchJug, line: "Quiet objects that make a shelf, a table or a corner feel finished." },
   gifts: { photo: photos.tyingTwine, line: "Thoughtful things, ready to wrap and give." },
+  "valentines-day-gifts": { photo: photos.valentineRose, line: "Roses that never wilt, soft keepsakes and candlelit evenings for the one you love." },
   "cozy-wear": { photo: photos.restingWindow, line: "Soft layers and warm footwear for slow mornings and cold evenings." },
   plushies: { photo: photos.teddyWindow, line: "Soft company for little ones, and for the rest of us." },
   "seasonal-collections": { photo: photos.mugByTree, line: "What we reach for as the seasons turn." },
@@ -167,6 +175,7 @@ export const fallbackArt = { photo: photos.lampGlow, line: "" };
  */
 export const stripCollectionHandles = [
   "new-arrivals",
+  "valentines-day-gifts",
   "cozy-wear",
   "blankets-throws",
   "cozy-lighting",
@@ -193,6 +202,7 @@ export function shopperCollections<T extends { handle: string; hasProducts?: boo
 }
 
 export const featuredCollectionHandles = [
+  "valentines-day-gifts",
   "blankets-throws",
   "cozy-wear",
   "cozy-lighting",

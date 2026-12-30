@@ -43,6 +43,7 @@ export const collectionAmbience: Record<string, Ambience> = {
   "cozy-lighting": photo("cozy-lighting", "40% 45%"),
   "blankets-throws": photo("blankets-throws", "55% 50%"),
   gifts: photo("gifts", "50% 55%"),
+  "valentines-day-gifts": photo("valentines", "55% 50%"),
   "cozy-wear": shopifyPhoto(photos.restingWindow.src, "28% 50%"),
   "holiday-sale": shopifyPhoto(photos.holidayCandles.src, "50% 55%"),
 };
