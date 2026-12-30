@@ -9,7 +9,7 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { GoogleTag } from "@/components/GoogleTag";
 import { getCollections } from "@/lib/shopify";
-import { collectionArt, fallbackArt, shopperCollections, site } from "@/lib/site";
+import { collectionArt, fallbackArt, retiredCollectionHandles, shopperCollections, site } from "@/lib/site";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -51,7 +51,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const collections = await getCollections();
-  const nav: NavCollection[] = collections.map((c) => ({
+  const nav: NavCollection[] = collections.filter((c) => !retiredCollectionHandles.includes(c.handle)).map((c) => ({
     handle: c.handle,
     title: c.title,
     photo: collectionArt[c.handle]?.photo ?? fallbackArt.photo,

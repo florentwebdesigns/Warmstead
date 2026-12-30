@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
     qualities: [70, 80, 90],
   },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // The holiday sale ended; send old links and ads to the full shop.
+      { source: "/collections/holiday-sale", destination: "/collections/all", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
