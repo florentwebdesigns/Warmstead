@@ -17,7 +17,7 @@ export function SaleBudget({ tiers }: { tiers: BudgetTier[] }) {
   if (!sale && tiers.length === 0) return null;
 
   return (
-    <section aria-label="Holiday sale and shop by budget" className="py-[clamp(3rem,5vw,4.5rem)] text-ivory">
+    <section aria-label={sale ? "Sale and shop by budget" : "Shop by budget"} className="py-[clamp(3rem,5vw,4.5rem)] text-ivory">
       <div className="wrap grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
         {sale && (
           <Reveal className="relative isolate overflow-hidden lg:col-span-7">
@@ -25,7 +25,7 @@ export function SaleBudget({ tiers }: { tiers: BudgetTier[] }) {
             <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-hearth/90 via-hearth/70 to-hearth/30" />
             <div className="flex h-full flex-col justify-center gap-6 p-6 sm:p-9">
               <div>
-                <p className="marker text-caramel">Holiday sale</p>
+                <p className="marker text-caramel">Sale</p>
                 <h2 className="display mt-3 text-[clamp(2.2rem,1.6rem+2.2vw,3.5rem)] leading-[1.02]">{sale.percent}% off selected pieces</h2>
                 <p className="mt-3 max-w-md text-oat">Sale prices are already marked down on the pieces in our Holiday Sale. No code needed. {sale.endsLabel}.</p>
               </div>

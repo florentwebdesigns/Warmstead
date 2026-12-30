@@ -166,7 +166,6 @@ export const fallbackArt = { photo: photos.lampGlow, line: "" };
  * Best sellers stays off until real sales fill it.
  */
 export const stripCollectionHandles = [
-  "holiday-sale",
   "new-arrivals",
   "cozy-wear",
   "blankets-throws",
@@ -177,7 +176,10 @@ export const stripCollectionHandles = [
   "candles-fragrance",
   "plushies",
 ];
-export const stripHiddenHandles = ["best-sellers"];
+export const stripHiddenHandles = ["best-sellers", "holiday-sale"];
+
+/** Collections kept in Shopify but hidden everywhere on the site (menus, /collections). Remove a handle to bring it back. */
+export const retiredCollectionHandles = ["holiday-sale"];
 
 /** Collections to show shoppers, in strip order: no empty ones, no Best sellers until it's earned. */
 export function shopperCollections<T extends { handle: string; hasProducts?: boolean }>(collections: T[]): T[] {
@@ -212,19 +214,18 @@ export const site = {
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"),
   announcement: "Free US shipping on orders over $50",
-  // Shown in the moving announcement ticker. Make sure a matching discount is live in Shopify.
-  promo: { label: "20% off holiday sale", href: "/collections/holiday-sale" },
+  // Offer shown in the moving announcement ticker, or null for none. Make sure a matching discount is live in Shopify.
+  promo: null as { label: string; href: string } | null,
   /**
-   * The holiday sale: products tagged "holiday-sale" in Shopify carry a
-   * compare-at price (the original) and a sale price 20% lower, and the
-   * "Holiday Sale" collection gathers them by that tag. The homepage
-   * countdown disappears by itself once endsAt passes; restore the prices
-   * and remove the tag in Shopify at the same time.
+   * Homepage sale card with a countdown. It shows only while endsAt is in the
+   * future. The 20% holiday sale was ended early on 2026-12-30 at florent's
+   * request (prices restored and the "holiday-sale" tag removed in Shopify).
+   * For the next sale: mark prices down in Shopify, then set these values.
    */
   sale: {
     percent: 20,
-    endsAt: "2027-01-01T04:59:59Z",
-    endsLabel: "Ends December 31 at 11:59 PM ET",
+    endsAt: "2026-12-30T01:30:00Z",
+    endsLabel: "Ended",
     href: "/collections/holiday-sale",
   },
   /** Orders at or over this subtotal ship free in the US (automatic discount "Free US shipping over $50" in Shopify). */

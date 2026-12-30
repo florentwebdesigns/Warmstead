@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CollectionTile } from "@/components/home/CollectionTile";
 import { PageHero } from "@/components/ui/PageHero";
 import { getCollections } from "@/lib/shopify";
-import { collectionArt, fallbackArt, photos } from "@/lib/site";
+import { collectionArt, fallbackArt, photos, retiredCollectionHandles } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -19,7 +19,7 @@ export default async function CollectionsPage() {
       <PageHero kicker="Collections" title="Every kind of comfort." intro="Browse by feeling: soft things, glowing things, and the small gifts that say you thought of someone." photo={photos.lampGlow} />
       <section className="wrap py-20 md:py-28">
         <ul className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-          {collections.map((c, i) => {
+          {collections.filter((c) => !retiredCollectionHandles.includes(c.handle)).map((c, i) => {
             const art = collectionArt[c.handle] ?? fallbackArt;
             return (
               <li key={c.handle} className={i % 3 === 1 ? "lg:mt-20" : ""}>

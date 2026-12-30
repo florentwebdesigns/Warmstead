@@ -5,7 +5,7 @@ function Dot() {
   return <span aria-hidden="true" className="mx-6 inline-block size-1 shrink-0 rounded-full bg-caramel" />;
 }
 
-/** One pass of the ticker: the welcome line, the gift link and the current offer. */
+/** One pass of the ticker: the welcome line, the gift link and the current offer, if any. */
 function Run() {
   return (
     <span className="flex shrink-0 items-center">
@@ -15,10 +15,14 @@ function Run() {
         Shop gifts
       </Link>
       <Dot />
-      <Link href={site.promo.href} tabIndex={-1} className="link-quiet font-medium text-caramel">
-        {site.promo.label}
-      </Link>
-      <Dot />
+      {site.promo && (
+        <>
+          <Link href={site.promo.href} tabIndex={-1} className="link-quiet font-medium text-caramel">
+            {site.promo.label}
+          </Link>
+          <Dot />
+        </>
+      )}
     </span>
   );
 }
@@ -29,8 +33,13 @@ export function Announcement() {
       {/* Readable, focusable version for keyboards and screen readers. */}
       <p className="sr-only">
         {site.announcement}{" "}
-        <Link href="/collections/gifts" className="focus:not-sr-only">Shop gifts</Link>.{" "}
-        <Link href={site.promo.href} className="focus:not-sr-only">{site.promo.label}</Link>.
+        <Link href="/collections/gifts" className="focus:not-sr-only">Shop gifts</Link>.
+        {site.promo && (
+          <>
+            {" "}
+            <Link href={site.promo.href} className="focus:not-sr-only">{site.promo.label}</Link>.
+          </>
+        )}
       </p>
       <div aria-hidden="true" className="ticker flex w-max whitespace-nowrap">
         {Array.from({ length: 8 }, (_, i) => (
